@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build-website.mjs",
+    "build": "node scripts/build-website.mjs && node scripts/sync-pages-root.mjs",
     "build:website": "node scripts/build-website.mjs",
+    "sync:pages-root": "node scripts/sync-pages-root.mjs",
     "docker:build": "docker compose build",
     "docker:up": "docker compose up --build",
     "serve": "python3 -m http.server 4173 -d website/dist"

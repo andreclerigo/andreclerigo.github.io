@@ -6,3 +6,4 @@ overleaf/*.pdf
 overleaf/*.bcf
 overleaf/*.run.xml
 website/dist/assets/*.pdf
+assets/*.pdf

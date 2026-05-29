@@ -8,6 +8,7 @@ This repository keeps the Overleaf CV project and the personal CV website togeth
 - `website/data/evidence.json`: curated public links for awards, projects, publications, LinkedIn posts, demos, photos, and dissemination.
 - `website/src/`: static website CSS and browser behavior.
 - `scripts/build-website.mjs`: generates `website/dist` from `overleaf/` and `website/data/evidence.json`.
+- `scripts/sync-pages-root.mjs`: copies the generated site to the repository root for GitHub Pages branch publishing.
 - `Dockerfile` and `docker-compose.yml`: containerized static deployment.
 
 ## Local workflow
@@ -18,7 +19,8 @@ This repository keeps the Overleaf CV project and the personal CV website togeth
 
 Useful commands:
 
-- `npm run build`: generate `website/dist`.
+- `npm run build`: generate `website/dist` and sync the same static site to the repository root.
+- `npm run build:website`: generate only `website/dist`.
 - `npm run serve`: serve `website/dist` locally.
 - `npm run docker:up`: build the Docker image and serve the site at `http://localhost:8080`.
 
@@ -49,8 +51,8 @@ For Docker Hub, inject the publish/build timestamp before building the image. Th
 
 GitHub Pages:
 
-- Build command: `npm run build`
-- Output directory: `website/dist`
+- If Pages is configured as GitHub Actions, the workflow publishes `website/dist`.
+- If Pages is configured as branch publishing from `main`, the committed root `index.html`, `styles.css`, `site.js`, and `assets/` files serve the same generated site.
 - `.github/workflows/deploy-pages.yml` builds and publishes `website/dist` automatically on pushes to `main`.
 - For a custom domain, use `andreclerigo.com` as the canonical public URL and configure it in GitHub Pages. The generated HTML includes `<link rel="canonical" href="https://andreclerigo.com">`.
 
