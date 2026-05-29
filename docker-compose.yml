@@ -1,0 +1,14 @@
+services:
+  cv-website:
+    build:
+      context: .
+      args:
+        CV_BUILD_TIMESTAMP: ${CV_BUILD_TIMESTAMP:-}
+        CV_BUILD_COMMIT: ${CV_BUILD_COMMIT:-}
+        CV_BUILD_SOURCE: ${CV_BUILD_SOURCE:-Docker Compose}
+        CV_BUILD_URL: ${CV_BUILD_URL:-}
+    image: ${CV_IMAGE:-andreclerigo-cv:latest}
+    container_name: andreclerigo-cv
+    ports:
+      - "8080:80"
+    restart: unless-stopped

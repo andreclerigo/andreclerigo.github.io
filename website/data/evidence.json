@@ -1,0 +1,385 @@
+[
+  {
+    "id": "it-profile",
+    "kind": "profile",
+    "featured": false,
+    "title": "Instituto de Telecomunicacoes profile",
+    "source": "Instituto de Telecomunicacoes",
+    "url": "https://www.it.pt/Members/Index/41126",
+    "claim": "Public researcher profile for Andre Pragosa Clerigo, including affiliation, degrees, projects, awards and identifiers.",
+    "summary": "Official IT profile with affiliation, project participation and scientific achievements.",
+    "tags": [
+      "profile",
+      "affiliation",
+      "projects"
+    ],
+    "verifiedOn": "2026-05-29"
+  },
+  {
+    "id": "ieee-thesis-award",
+    "kind": "news",
+    "featured": true,
+    "title": "IEEE Portugal Outstanding MSc Thesis Award",
+    "source": "Instituto de Telecomunicacoes",
+    "url": "https://www.it.pt/News/NewsPost/5063",
+    "claim": "IT reports that Andre Clerigo won the IEEE Outstanding MSc Thesis Award - Portugal Section for work on communication, sensing and AR toward road safety.",
+    "summary": "Award coverage for the MSc thesis on AR, V2X and smart-city sensing for vulnerable road-user safety.",
+    "tags": [
+      "award",
+      "msc thesis",
+      "road safety"
+    ],
+    "verifiedOn": "2026-05-29"
+  },
+  {
+    "id": "ieee-award-call",
+    "kind": "source",
+    "featured": false,
+    "title": "IEEE Portugal Outstanding MSc Thesis Award context",
+    "source": "IEEE Portugal",
+    "url": "https://ieee-pt.org/2024/08/13/ieee-portugal-section-announces-5th-edition-of-the-outstanding-msc-thesis-award/",
+    "claim": "IEEE Portugal describes the Outstanding MSc Thesis Award as recognizing exceptional master theses in IEEE technical domains.",
+    "summary": "Award context from IEEE Portugal's public announcement.",
+    "tags": [
+      "award",
+      "ieee portugal"
+    ],
+    "verifiedOn": "2026-05-29"
+  },
+  {
+    "id": "cmu-visiting-student",
+    "kind": "news",
+    "featured": true,
+    "title": "CMU Portugal Visiting Students Program 2025",
+    "source": "CMU Portugal",
+    "url": "https://cmuportugal.org/visiting-students-program/",
+    "claim": "CMU Portugal lists Andre Clerigo in the 2025 Visiting Students Program, hosted by Peter Steenkiste in the Computer Science Department.",
+    "summary": "Official program page listing the visit, institution, host and research topic on VRU-focused intelligent transport systems.",
+    "tags": [
+      "cmu portugal",
+      "visiting student",
+      "mobility"
+    ],
+    "verifiedOn": "2026-05-29"
+  },
+  {
+    "id": "cmu-info-session",
+    "kind": "news",
+    "featured": false,
+    "title": "CMU Portugal info session speaker mention",
+    "source": "CMU Portugal",
+    "url": "https://cmuportugal.org/media/insights-from-the-cmu-portugal-info-session-applying-for-2026-visiting-scholarships/",
+    "claim": "CMU Portugal featured Andre Clerigo sharing insights from the Visiting Students experience during a 2026 mobility-program info session.",
+    "summary": "Public program news item that can be used as an update or media mention.",
+    "tags": [
+      "cmu portugal",
+      "public mention",
+      "talk"
+    ],
+    "verifiedOn": "2026-05-29"
+  },
+  {
+    "id": "6g-path-cordis",
+    "kind": "project",
+    "featured": true,
+    "title": "6G-PATH: 6G Pilots and Trials Through Europe",
+    "source": "European Commission CORDIS",
+    "url": "https://cordis.europa.eu/project/id/101139172",
+    "claim": "CORDIS lists 6G-PATH under Grant Agreement 101139172, running from 2024-01-01 to 2026-12-31, with smart cities among its verticals.",
+    "summary": "EU project fact sheet for the Horizon Europe/SNS 6G-PATH project.",
+    "tags": [
+      "6g",
+      "horizon europe",
+      "smart cities"
+    ],
+    "verifiedOn": "2026-05-29"
+  },
+  {
+    "id": "6g-path-it-team",
+    "kind": "project",
+    "featured": false,
+    "title": "6G-PATH IT project resume",
+    "source": "Instituto de Telecomunicacoes",
+    "url": "https://www.it.pt/Projects/GetResumePage/4889",
+    "claim": "The IT project resume lists Andre Pragosa Clerigo on the 6G-PATH team and summarizes the project objective and reference 101139172.",
+    "summary": "Official IT project-resume page tying the project to the local research team.",
+    "tags": [
+      "6g-path",
+      "team",
+      "project"
+    ],
+    "verifiedOn": "2026-05-29"
+  },
+  {
+    "id": "6g-path-aveiro-trial",
+    "kind": "news",
+    "featured": true,
+    "title": "Aveiro connected and sensing city trial",
+    "source": "6G-PATH",
+    "url": "https://6gpath.eu/uc-cities-1-trial-showcases-connected-and-sensing-city-scenarios-at-aveiro-testbed/",
+    "claim": "6G-PATH reports a 2025 Aveiro Testbed trial for connected and sensing city scenarios, including perception offloading for autonomous mobility.",
+    "summary": "Project news link that supports the smart-city, mobility and edge-assisted experimentation narrative.",
+    "tags": [
+      "6g-path",
+      "aveiro",
+      "testbed"
+    ],
+    "verifiedOn": "2026-05-29"
+  },
+  {
+    "id": "safexcity-it",
+    "kind": "project",
+    "featured": true,
+    "title": "SafeXCity: Augmented Safety for Urban Mobility",
+    "source": "Instituto de Telecomunicacoes",
+    "url": "https://www.it.pt/Projects/Index/4935",
+    "claim": "IT describes SafeXCity as a Horizon Europe project using connected vehicles, V2X, sensors and mixed reality to improve safety for pedestrians and cyclists in Aveiro.",
+    "summary": "Official project page for the urban safety work connected to the website's research focus.",
+    "tags": [
+      "safexcity",
+      "vru",
+      "mixed reality"
+    ],
+    "verifiedOn": "2026-05-29"
+  },
+  {
+    "id": "safexcity-sns",
+    "kind": "source",
+    "featured": false,
+    "title": "SafeXCity in the SNS vertical tracker",
+    "source": "6G SNS Tracker",
+    "url": "https://verticals-tracker.sns-ju.eu/vertical-engagement-tracker/vertical-cartography/fidal-26",
+    "claim": "The 6G SNS vertical tracker describes SafeXCity's functionality around MEC and network slicing for time-critical urban safety.",
+    "summary": "Additional public validation for SafeXCity within the SNS/FIDAL context.",
+    "tags": [
+      "safexcity",
+      "sns",
+      "mec"
+    ],
+    "verifiedOn": "2026-05-29"
+  },
+  {
+    "id": "route25-it",
+    "kind": "news",
+    "featured": true,
+    "title": "Route 25 autonomous and cooperative mobility",
+    "source": "Instituto de Telecomunicacoes",
+    "url": "https://www.it.pt/News/NewsPost/5031",
+    "claim": "IT reports that Route25 is co-financed by the PRR, the Portuguese State and the European Union, aiming to position Portugal in autonomous, intelligent, interoperable and inclusive mobility.",
+    "summary": "Public news source for the Route25 mobility agenda and IT's role.",
+    "tags": [
+      "route25",
+      "autonomous mobility",
+      "prr"
+    ],
+    "verifiedOn": "2026-05-29"
+  },
+  {
+    "id": "route25-official",
+    "kind": "project",
+    "featured": false,
+    "title": "Route 25 consortium scope",
+    "source": "Route 25",
+    "url": "https://route-25.com/en/new-developments-and-future-perspectives/",
+    "claim": "Route 25 describes work across autonomous and assisted driving, adaptive connectivity for cooperative mobility, V2X and electric mobility.",
+    "summary": "Official consortium context for the Route25 project.",
+    "tags": [
+      "route25",
+      "v2x",
+      "cooperative mobility"
+    ],
+    "verifiedOn": "2026-05-29"
+  },
+  {
+    "id": "power-it",
+    "kind": "project",
+    "featured": false,
+    "title": "POWER - Empowering a Digital Future",
+    "source": "Instituto de Telecomunicacoes",
+    "url": "https://www.it.pt/Projects/Index/4878",
+    "claim": "IT lists POWER - Empowering a Digital Future with reference POCI-01-0247-FEDER-182851.",
+    "summary": "Official project page for the undergraduate research-fellow period.",
+    "tags": [
+      "power",
+      "project",
+      "undergraduate research"
+    ],
+    "verifiedOn": "2026-05-29"
+  },
+  {
+    "id": "ieee-portugal-awards-2024",
+    "kind": "award",
+    "featured": false,
+    "title": "IEEE Portugal Awards page lists the MSc thesis award",
+    "source": "IEEE Portugal",
+    "url": "https://ieee-pt.org/awards/",
+    "claim": "IEEE Portugal lists Andre Pragosa Clerigo under the Outstanding M.Sc. Thesis Award for the University of Aveiro thesis on communication, sensing and AR toward road safety.",
+    "summary": "Primary award-page source from IEEE Portugal for the Outstanding M.Sc. Thesis distinction.",
+    "tags": [
+      "award",
+      "ieee",
+      "msc thesis"
+    ],
+    "verifiedOn": "2026-05-29"
+  },
+  {
+    "id": "it-awards-group",
+    "kind": "award",
+    "featured": false,
+    "title": "IT/NAP awards record",
+    "source": "Instituto de Telecomunicacoes",
+    "url": "https://www.it.pt/Groups/Awards/62",
+    "claim": "The Network Architectures and Protocols group awards page lists the Caixa Geral de Depositos Scholarship 2024 and IEEE Outstanding MSc Thesis Award for A. C. Clerigo.",
+    "summary": "Institutional awards record for both the CGD scholarship and IEEE MSc thesis award.",
+    "tags": [
+      "award",
+      "scholarship",
+      "it"
+    ],
+    "verifiedOn": "2026-05-29"
+  },
+  {
+    "id": "msc-thesis-record",
+    "kind": "source",
+    "featured": false,
+    "title": "MSc thesis record",
+    "source": "Instituto de Telecomunicacoes",
+    "url": "https://www.it.pt/Supervisions/Supervision/19051",
+    "claim": "IT records the concluded MSc thesis 'On the integration of communication, sensing and AR towards road safety' with Andre Pragosa Clerigo and supervisors Pedro Rito, Maximilian Schrapel and Susana Sargento.",
+    "summary": "Official thesis record for the award-winning MSc work.",
+    "tags": [
+      "msc thesis",
+      "supervision",
+      "road safety"
+    ],
+    "verifiedOn": "2026-05-29"
+  },
+  {
+    "id": "rtcm-36-seminar",
+    "kind": "dissemination",
+    "featured": false,
+    "title": "36th RTCM seminar presentation",
+    "source": "IEEE vTools",
+    "url": "https://enotice.vtools.ieee.org/public/149021",
+    "claim": "The IEEE vTools event agenda lists 'On the integration of communication, sensing and AR towards road safety' by Andre Clerigo and coauthors at the 36th Seminar of the Mobile Communications Thematic Network on 19 July 2024.",
+    "summary": "Conference/seminar agenda source for the MSc thesis dissemination activity.",
+    "tags": [
+      "presentation",
+      "rtcm",
+      "ieee"
+    ],
+    "verifiedOn": "2026-05-29"
+  },
+  {
+    "id": "linkedin-kit-guest-lecture",
+    "kind": "social",
+    "featured": false,
+    "title": "KIT guest lecture on XR, V2X and C-ITS",
+    "source": "LinkedIn",
+    "url": "https://www.linkedin.com/posts/andreclerigo_kit-humanfactors-autonomousdriving-activity-7430000782621618177-oAT0",
+    "claim": "Andre Clerigo described closing the KIT Human Factors in Autonomous Driving course with a guest lecture on Extended Reality devices, V2X and C-ITS, with host Maximilian Schrapel also crediting the lecture.",
+    "summary": "Public teaching/dissemination post for the KIT guest lecture.",
+    "tags": [
+      "linkedin",
+      "teaching",
+      "kit"
+    ],
+    "verifiedOn": "2026-05-29"
+  },
+  {
+    "id": "route25-it-project",
+    "kind": "project",
+    "featured": false,
+    "title": "Route25 official IT project page",
+    "source": "Instituto de Telecomunicacoes",
+    "url": "https://www.it.pt/Projects/Index/4824",
+    "claim": "The IT Route25 page lists Andre Pragosa Clerigo on the project team, with PRR/NextGenerationEU funding, partners, publications and related news.",
+    "summary": "Official Route25 project page with team membership and associated outputs.",
+    "tags": [
+      "route25",
+      "project",
+      "team"
+    ],
+    "verifiedOn": "2026-05-29"
+  },
+  {
+    "id": "route25-best-demo-it",
+    "kind": "award",
+    "featured": false,
+    "title": "Route25 demo won Best Demo at IEEE VNC 2025",
+    "source": "Instituto de Telecomunicacoes",
+    "url": "https://www.it.pt/News/OtherPost/5113?previous=True",
+    "claim": "IT reports that the Route25 demo 'Integrating V2X Communications and Infrastructure Sensing with Autonomous Mobility' won Best Demo at IEEE VNC 2025.",
+    "summary": "Institutional news source for the VNC 2025 Best Demo result connected to the Route25 ecosystem.",
+    "tags": [
+      "award",
+      "route25",
+      "vnc"
+    ],
+    "verifiedOn": "2026-05-29"
+  },
+  {
+    "id": "portugal-smart-cities-linkedin",
+    "kind": "dissemination",
+    "featured": false,
+    "title": "Portugal Smart Cities Summit 2026 demonstrations",
+    "source": "LinkedIn / Instituto de Telecomunicacoes",
+    "url": "https://pt.linkedin.com/company/institutotelecomunicacoes",
+    "claim": "The IT LinkedIn page reports Portugal Smart Cities Summit 2026 demonstrations, names Andre Clerigo in the NAP team, and links a photo gallery and further information.",
+    "summary": "Public social-source mention for Route25/Aveiro Tech City dissemination and photos.",
+    "tags": [
+      "linkedin",
+      "smart cities",
+      "photos"
+    ],
+    "verifiedOn": "2026-05-29"
+  },
+  {
+    "id": "smart-cities-photo-gallery",
+    "kind": "dissemination",
+    "featured": false,
+    "title": "Portugal Smart Cities Summit photo gallery",
+    "source": "LinkedIn short link",
+    "url": "https://lnkd.in/e_NaaAEd",
+    "claim": "LinkedIn-hosted short link referenced by IT as the photo gallery for the Portugal Smart Cities Summit 2026 demonstrations.",
+    "summary": "Photo-gallery link for demonstration media, kept separate because short links can change.",
+    "tags": [
+      "photos",
+      "smart cities",
+      "dissemination"
+    ],
+    "verifiedOn": "2026-05-29"
+  },
+  {
+    "id": "cscrb-mova-record",
+    "kind": "source",
+    "featured": false,
+    "title": "CSCRB treasurer role",
+    "source": "MOVA Batalha",
+    "url": "https://movabatalha.cm-batalha.pt/associacoes/associacao/59",
+    "claim": "MOVA Batalha lists Andre Pragosa Clerigo as treasurer of Centro Social Cultural e Recreativo das Brancas.",
+    "summary": "Public local-association source for one community leadership role.",
+    "tags": [
+      "community",
+      "leadership",
+      "batalha"
+    ],
+    "verifiedOn": "2026-05-29"
+  },
+  {
+    "id": "movatv",
+    "kind": "source",
+    "featured": false,
+    "title": "MovaTV",
+    "source": "MovaTV",
+    "url": "https://movatv.pt",
+    "claim": "MovaTV is the public web-TV project referenced from Andre Clerigo's LinkedIn organization description for NAVA.",
+    "summary": "Useful public link for the community/media side of the profile.",
+    "tags": [
+      "community",
+      "media",
+      "nava"
+    ],
+    "verifiedOn": "2026-05-29"
+  }
+]

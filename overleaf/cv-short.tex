@@ -1,0 +1,54 @@
+%%%%%%%%%%%%%%%
+% Filled from shared LaTeX CV data for Andr\'e Pragosa Cl\'erigo.
+% This file intentionally preserves the original short-CV design.
+\documentclass[a4paper,skipsamekey,11pt,english]{curve}
+
+\usepackage{settings}
+\input{data/cv-info}
+\input{data/cv-content}
+
+\ifxetexorluatex
+  \usepackage{fontspec}
+  \usepackage[p,osf,swashQ]{cochineal}
+  \usepackage[medium,bold]{cabin}
+  \usepackage[varqu,varl,scale=0.9]{zi4}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[p,osf,swashQ]{cochineal}
+  \usepackage{cabin}
+  \usepackage[varqu,varl,scale=0.9]{zi4}
+\fi
+
+\leftheader{%
+  {\LARGE\bfseries \CVFullName}
+
+  \makefield{\faEnvelope[regular]}{\href{mailto:\CVEmailUA}{\texttt{\CVEmailUA}}}
+  \makefield{\faGlobe}{\href{\CVScholarURL}{\texttt{Scholar: \CVScholarID}}}
+  \makefield{\faGlobe}{\href{\CVORCIDURL}{\texttt{ORCID: \CVORCID}}}\\
+  \makefield{\faLinkedin}{\href{\CVLinkedIn}{\texttt{\CVLinkedInHandle}}}
+  \hspace{0.95cm}
+  \makefield{\faGlobe}{\href{\CVResearchGate}{\texttt{ResearchGate: \CVResearchGateHandle}}}
+}
+
+\rightheader{~}
+
+\title{Curriculum Vitae}
+
+\begin{document}
+\makeheaders[c]
+
+\vspace{0.2\baselineskip}
+\noindent\begin{minipage}{\textwidth}
+\small
+\CVShortIntro
+\end{minipage}
+\vspace{0.4\baselineskip}
+
+\makerubric{employment}
+\makerubric{education}
+\makerubric{training}
+\input{publications}
+\makerubric{skills}
+\makerubric{misc}
+
+\end{document}

@@ -1,0 +1,8 @@
+node_modules/
+npm-debug.log*
+.DS_Store
+*.log
+overleaf/*.pdf
+overleaf/*.bcf
+overleaf/*.run.xml
+website/dist/assets/*.pdf
