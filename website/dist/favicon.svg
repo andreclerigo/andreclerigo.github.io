@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="AC monogram">
+  <rect width="512" height="512" rx="112" fill="#151719"/>
+  <path d="M98 358c68-120 131-180 190-180 45 0 81 22 126 71" fill="none" stroke="#087f8c" stroke-width="26" stroke-linecap="round"/>
+  <circle cx="112" cy="342" r="22" fill="#b3261e"/>
+  <circle cx="288" cy="178" r="18" fill="#2f7d45"/>
+  <circle cx="410" cy="250" r="16" fill="#f6f7f9"/>
+  <text x="256" y="318" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, Helvetica, sans-serif" font-size="182" font-weight="850">AC</text>
+  <path d="M148 380h216" stroke="#b98900" stroke-width="20" stroke-linecap="round"/>
+</svg>

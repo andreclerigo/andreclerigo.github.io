@@ -769,9 +769,9 @@
     "longCvPdf": false
   },
   "build": {
-    "timestamp": "2026-05-29T17:45:30.000Z",
+    "timestamp": "2026-05-30T00:20:09.000Z",
     "source": "local build",
-    "commit": "4d43463ac6d5",
+    "commit": "2dcf06e3b13c",
     "commitUrl": "",
     "buildUrl": ""
   }

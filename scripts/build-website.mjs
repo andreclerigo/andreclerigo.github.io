@@ -97,6 +97,8 @@ await copyIfExists(path.join(sourceDir, "cv-short.pdf"), path.join(assetsDir, "c
 await copyIfExists(path.join(sourceDir, "cv-long.pdf"), path.join(assetsDir, "cv-long.pdf"));
 await fs.copyFile(path.join(root, "website", "src", "styles.css"), path.join(distDir, "styles.css"));
 await fs.copyFile(path.join(root, "website", "src", "site.js"), path.join(distDir, "site.js"));
+await fs.copyFile(path.join(root, "website", "src", "favicon.svg"), path.join(distDir, "favicon.svg"));
+await fs.copyFile(path.join(root, "website", "src", "site.webmanifest"), path.join(distDir, "site.webmanifest"));
 await fs.writeFile(path.join(assetsDir, "cv-data.json"), `${JSON.stringify(cv, null, 2)}\n`);
 await fs.writeFile(path.join(distDir, "index.html"), renderPage(cv));
 
@@ -450,6 +452,10 @@ function renderPage(data) {
   <meta name="description" content="${escapeAttribute(data.introText)}">
   <title>${escapeHtml(data.person.name)} | CV</title>
   <link rel="canonical" href="${escapeAttribute(data.person.website)}">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="mask-icon" href="./favicon.svg" color="#b3261e">
+  <link rel="manifest" href="./site.webmanifest">
+  <meta name="theme-color" content="#151719">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./site.js"></script>
   <script type="application/ld+json">${JSON.stringify(personSchema(data))}</script>
