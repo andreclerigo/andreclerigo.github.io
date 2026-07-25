@@ -52,6 +52,11 @@ An item may include a local image:
 Use `"fit": "contain"` for logos. Keep the corresponding file in
 `website/src/media`; the build validates both its path and alt text.
 
+The demo showcase is backed by the `youtube-demo-playlist` evidence item. Its
+`embed.playlistId` loads a privacy-enhanced YouTube player only after the
+visitor selects the local poster. Updating that YouTube playlist therefore
+updates the playable collection without another website change.
+
 ## Visual asset sources
 
 The local media files identify existing CV entries and were downloaded from
@@ -66,6 +71,7 @@ their corresponding public source pages:
 - `kit-guest-lecture.jpg` — the public LinkedIn post linked by its evidence item
 - `cscr-brancas.jpg` — Centro Social Cultural e Recreativo das Brancas
 - `movatv.png` — MovaTV
+- `research-demos-youtube.jpg` — NAP IT-Av research demonstration playlist
 
 Do not replace these with unrelated stock imagery. Update the evidence URL,
 alt text, and local asset together when a source changes.

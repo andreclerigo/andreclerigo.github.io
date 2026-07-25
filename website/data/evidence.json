@@ -242,6 +242,32 @@
     "verifiedOn": "2026-05-29"
   },
   {
+    "id": "youtube-demo-playlist",
+    "kind": "video",
+    "featured": false,
+    "title": "AR, V2X and vulnerable road-user safety in action",
+    "source": "YouTube · NAP IT-Av",
+    "url": "https://www.youtube.com/playlist?list=PLQyL2FAp3-uOQZykdRQ-z4PwwF0IqRdBM",
+    "claim": "A curated playlist presents short field and laboratory demonstrations of work on autonomous vehicles, vulnerable road-user safety, augmented reality, V2X, MEC federation and collective perception.",
+    "summary": "Short demonstrations connect the research to working systems: autonomous vehicles interacting with pedestrians, AR collision warnings and virtual traffic lights, cooperative perception, edge services and real-world V2X trials.",
+    "tags": [
+      "V2X",
+      "augmented reality",
+      "VRU safety",
+      "collective perception"
+    ],
+    "visual": {
+      "src": "./assets/media/research-demos-youtube.jpg",
+      "alt": "Autonomous research vehicle approaching a pedestrian during a vulnerable road-user safety demonstration",
+      "fit": "cover"
+    },
+    "embed": {
+      "provider": "youtube",
+      "playlistId": "PLQyL2FAp3-uOQZykdRQ-z4PwwF0IqRdBM"
+    },
+    "verifiedOn": "2026-07-25"
+  },
+  {
     "id": "ieee-portugal-awards-2024",
     "kind": "award",
     "featured": false,

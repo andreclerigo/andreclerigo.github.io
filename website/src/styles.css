@@ -389,6 +389,180 @@ h4 {
   object-fit: contain;
 }
 
+.demo-section {
+  width: min(1280px, calc(100% - 2rem));
+}
+
+.demo-heading {
+  max-width: 760px;
+}
+
+.demo-heading > p:last-child {
+  max-width: 670px;
+  margin: 0.8rem 0 0;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+.demo-showcase {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.75fr);
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(8, 127, 140, 0.28), transparent 36%),
+    #121820;
+  box-shadow: var(--shadow);
+  color: #fff;
+}
+
+.demo-player {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #080b0f;
+}
+
+.demo-player iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.demo-poster {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: #080b0f;
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+  overflow: hidden;
+}
+
+.demo-poster::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, transparent 42%, rgba(8, 11, 15, 0.78) 100%),
+    linear-gradient(90deg, rgba(8, 11, 15, 0.16), transparent 55%);
+  content: "";
+}
+
+.demo-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 220ms ease, filter 220ms ease;
+}
+
+.demo-poster:hover img {
+  filter: saturate(1.06);
+  transform: scale(1.015);
+}
+
+.demo-poster:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -6px;
+}
+
+.demo-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  width: 76px;
+  height: 76px;
+  border: 1px solid rgba(255, 255, 255, 0.46);
+  border-radius: 50%;
+  background: rgba(179, 38, 30, 0.94);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.32);
+  place-items: center;
+  transform: translate(-50%, -50%);
+}
+
+.demo-play .icon {
+  width: 32px;
+  height: 32px;
+}
+
+.demo-poster-meta {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1.35rem;
+  left: 1.5rem;
+  z-index: 1;
+  display: grid;
+  text-align: left;
+}
+
+.demo-poster-meta span {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.demo-poster-meta strong {
+  font-size: clamp(1rem, 2vw, 1.3rem);
+}
+
+.demo-context {
+  min-width: 0;
+  padding: clamp(1.75rem, 4vw, 3.25rem);
+}
+
+.demo-kicker {
+  margin: 0 0 0.7rem;
+  color: #70d5df;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.demo-context h3 {
+  max-width: 18ch;
+  margin-bottom: 1rem;
+  font-size: clamp(1.65rem, 3vw, 2.6rem);
+  line-height: 1.04;
+}
+
+.demo-context > p:not(.demo-kicker) {
+  margin: 0;
+  color: #c5ccd4;
+}
+
+.demo-context .tag-row {
+  margin-top: 1.3rem;
+}
+
+.demo-context .tag-row span {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+  color: #eef2f5;
+}
+
+.demo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.7rem;
+  color: #fff;
+  font-weight: 800;
+  text-decoration-color: rgba(255, 255, 255, 0.5);
+}
+
+.demo-link:hover {
+  color: #70d5df;
+}
+
 .position-top img {
   object-position: center top;
 }
@@ -718,12 +892,23 @@ h4 {
   font-weight: 800;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .demo-poster img {
+    transition: none;
+  }
+}
+
 @media (max-width: 980px) {
   .profile-hero,
   .timeline-layout,
   .impact-layout,
   .contact-band,
-  .development-grid {
+  .development-grid,
+  .demo-showcase {
     grid-template-columns: 1fr;
   }
 
@@ -738,6 +923,10 @@ h4 {
 
   .hero-content {
     padding: 2rem 1rem 3rem;
+  }
+
+  .demo-context h3 {
+    max-width: none;
   }
 
   h1 {
@@ -820,5 +1009,29 @@ h4 {
 
   .button {
     width: 100%;
+  }
+
+  .demo-section {
+    width: min(100% - 1rem, 1280px);
+  }
+
+  .demo-showcase {
+    border-radius: 14px;
+  }
+
+  .demo-play {
+    width: 60px;
+    height: 60px;
+  }
+
+  .demo-play .icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .demo-poster-meta {
+    right: 1rem;
+    bottom: 0.85rem;
+    left: 1rem;
   }
 }

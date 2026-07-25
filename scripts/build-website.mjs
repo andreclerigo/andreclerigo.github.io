@@ -763,6 +763,7 @@ function renderPage(data) {
     "6g-path-aveiro-trial",
     "portugal-smart-cities-linkedin",
   ]);
+  const demoPlaylist = data.evidence.find((item) => item.id === "youtube-demo-playlist");
   const recognitionHighlights = evidenceById(data, [
     "ieee-thesis-award",
     "ieee-portugal-awards-2024",
@@ -806,6 +807,7 @@ function renderPage(data) {
     <a class="brand" href="#top">${escapeHtml(data.person.shortName)}</a>
     <nav aria-label="Main navigation">
       <a href="#projects">Projects</a>
+      <a href="#demos">Demos</a>
       <a href="#timeline">Timeline</a>
       <a href="#development">Skills</a>
       <a href="#publications">Publications</a>
@@ -857,6 +859,8 @@ function renderPage(data) {
         ${projectOutputs.map(renderHighlightRow).join("")}
       </div>
     </section>
+
+    ${renderDemoShowcase(demoPlaylist)}
 
     <section id="timeline" class="section-block timeline-layout">
       <div class="section-heading sticky-heading">
@@ -1023,6 +1027,47 @@ function renderFeatureCard(item) {
   </article>`;
 }
 
+function renderDemoShowcase(item) {
+  if (!item?.embed?.playlistId) return "";
+  return `<section id="demos" class="section-block demo-section">
+    <div class="section-heading demo-heading">
+      <p class="eyebrow">Research in motion</p>
+      <h2>See the systems working</h2>
+      <p>These short videos complement the project descriptions with field trials, prototypes and real-time demonstrations.</p>
+    </div>
+    <div class="demo-showcase">
+      <div class="demo-player">
+        <a
+          class="demo-poster"
+          href="${escapeAttribute(item.url)}"
+          target="_blank"
+          rel="noopener"
+          data-youtube-playlist="${escapeAttribute(item.embed.playlistId)}"
+          data-youtube-title="${escapeAttribute(item.title)}"
+          aria-label="Play ${escapeAttribute(item.title)} playlist"
+        >
+          <img src="${escapeAttribute(item.visual.src)}" alt="${escapeAttribute(item.visual.alt)}" loading="lazy" decoding="async">
+          <span class="demo-play" aria-hidden="true">${renderIcon("video")}</span>
+          <span class="demo-poster-meta">
+            <span>${escapeHtml(item.source)}</span>
+            <strong>Play the research demonstrations</strong>
+          </span>
+        </a>
+      </div>
+      <div class="demo-context">
+        <p class="demo-kicker">Field and laboratory validation</p>
+        <h3>${escapeHtml(item.title)}</h3>
+        <p>${escapeHtml(item.summary)}</p>
+        ${renderTags(item.tags)}
+        <a class="demo-link" href="${escapeAttribute(item.url)}" target="_blank" rel="noopener">
+          View the full playlist on YouTube
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </section>`;
+}
+
 function renderTimelineEntry(entry) {
   return `<article class="timeline-entry">
     <time>${escapeHtml(entry.date)}</time>
@@ -1137,6 +1182,7 @@ function renderIcon(kind) {
     news: '<path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
     social: '<path d="M6 8v10M6 5.5v.1M10 18v-6a3 3 0 0 1 6 0v6M10 9v9"/>',
     dissemination: '<path d="M4 13h3l8 4V7l-8 4H4z"/><path d="M7 13l1 6h3"/>',
+    video: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',
     source: '<path d="M10 13a4 4 0 0 0 5.7 0l2.1-2.1a4 4 0 0 0-5.7-5.7L11 6.3"/><path d="M14 11a4 4 0 0 0-5.7 0l-2.1 2.1a4 4 0 0 0 5.7 5.7l1.1-1.1"/>',
     profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     email: '<path d="M3 5h18v14H3z"/><path d="m3 7 9 7 9-7"/>',
@@ -1280,6 +1326,14 @@ function validateCv(data) {
     }
     if (item.visual.position && item.visual.position !== "top") {
       errors.push(`Invalid visual position for evidence item: ${item.id}`);
+    }
+  }
+  for (const item of data.evidence.filter((entry) => entry.embed)) {
+    if (item.embed.provider !== "youtube") {
+      errors.push(`Unsupported embed provider for evidence item: ${item.id}`);
+    }
+    if (!/^[A-Za-z0-9_-]+$/.test(item.embed.playlistId || "")) {
+      errors.push(`Invalid YouTube playlist ID for evidence item: ${item.id}`);
     }
   }
   if (errors.length) {
