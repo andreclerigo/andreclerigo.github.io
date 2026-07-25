@@ -915,12 +915,16 @@ function renderPage(data) {
         <p class="eyebrow">Recognition and service</p>
         <h2>Awards, teaching and community work</h2>
       </div>
-      <div class="compact-grid">
-        ${renderActivity("Awards", awardActivity)}
-        ${renderActivity("Teaching", teachingActivity)}
-        ${renderActivity("Leadership", leadershipActivity)}
-        ${renderActivity("Reviewing", reviewingActivity)}
-        ${renderActivity("Activities", activitiesActivity)}
+      <div class="activity-layout">
+        <div class="activity-primary">
+          ${renderActivity("Activities", activitiesActivity)}
+        </div>
+        <div class="activity-secondary">
+          ${renderActivity("Awards", awardActivity)}
+          ${renderActivity("Teaching", teachingActivity)}
+          ${renderActivity("Leadership", leadershipActivity)}
+          ${renderActivity("Reviewing", reviewingActivity)}
+        </div>
       </div>
       <div class="subsection-heading">
         <p class="eyebrow">Highlights</p>

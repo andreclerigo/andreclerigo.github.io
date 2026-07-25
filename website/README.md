@@ -62,8 +62,10 @@ their corresponding public source pages:
 - `power.png` — POWER project page at CISUC
 - `instituto-telecomunicacoes.png` — Instituto de Telecomunicações
 - `cmu-portugal-visiting.png` — CMU Portugal Visiting Students Program
-- `ieee-thesis-award.jpg` — IT news coverage
+- `ieee-portugal.png` — IEEE Portugal Section
 - `kit-guest-lecture.jpg` — the public LinkedIn post linked by its evidence item
+- `cscr-brancas.jpg` — Centro Social Cultural e Recreativo das Brancas
+- `movatv.png` — MovaTV
 
 Do not replace these with unrelated stock imagery. Update the evidence URL,
 alt text, and local asset together when a source changes.
