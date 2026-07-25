@@ -1058,7 +1058,6 @@ function renderDemoShowcase(item) {
         <p class="demo-kicker">Field and laboratory validation</p>
         <h3>${escapeHtml(item.title)}</h3>
         <p>${escapeHtml(item.summary)}</p>
-        ${renderTags(item.tags)}
         <a class="demo-link" href="${escapeAttribute(item.url)}" target="_blank" rel="noopener">
           View the full playlist on YouTube
           <span aria-hidden="true">↗</span>
