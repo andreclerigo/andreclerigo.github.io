@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -18,9 +20,70 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Fetch current CV from Overleaf
+        shell: bash
+        env:
+          OVERLEAF_GIT_TOKEN: ${{ secrets.OVERLEAF_GIT_TOKEN }}
+          OVERLEAF_PROJECT_ID: ${{ vars.OVERLEAF_PROJECT_ID || secrets.OVERLEAF_PROJECT_ID }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${OVERLEAF_GIT_TOKEN:-}" ]]; then
+            echo "::error::Missing Actions secret OVERLEAF_GIT_TOKEN"
+            exit 1
+          fi
+          if [[ ! "${OVERLEAF_PROJECT_ID:-}" =~ ^[A-Za-z0-9_-]+$ ]]; then
+            echo "::error::Missing or invalid Actions variable/secret OVERLEAF_PROJECT_ID"
+            exit 1
+          fi
+
+          askpass="${RUNNER_TEMP}/overleaf-askpass.sh"
+          source_dir="${RUNNER_TEMP}/overleaf-cv"
+          trap 'rm -f "$askpass"' EXIT
+
+          printf '%s\n' \
+            '#!/bin/sh' \
+            'case "$1" in' \
+            '  *sername*) printf "%s\n" git ;;' \
+            '  *assword*) printf "%s\n" "$OVERLEAF_GIT_TOKEN" ;;' \
+            '  *) exit 1 ;;' \
+            'esac' > "$askpass"
+          chmod 700 "$askpass"
+
+          GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0 \
+            git -c credential.helper= clone --depth 1 \
+              "https://git.overleaf.com/${OVERLEAF_PROJECT_ID}" \
+              "$source_dir"
+
+      - name: Validate Overleaf source layout
+        shell: bash
+        env:
+          CV_SOURCE_DIR: ${{ runner.temp }}/overleaf-cv
+        run: |
+          set -euo pipefail
+
+          for relative_path in data/cv-info.tex photo.jpg; do
+            if [[ ! -s "${CV_SOURCE_DIR}/${relative_path}" ]]; then
+              echo "::error::Required Overleaf source is missing or empty: ${relative_path}"
+              exit 1
+            fi
+          done
+
+          if [[ -s "${CV_SOURCE_DIR}/data/cv-records.tex" ]]; then
+            echo "Detected record-based Overleaf CV structure"
+          elif [[ -s "${CV_SOURCE_DIR}/data/cv-content.tex" ]]; then
+            echo "Detected legacy Overleaf CV structure"
+          else
+            echo "::error::Expected data/cv-records.tex or data/cv-content.tex"
+            exit 1
+          fi
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -31,14 +94,66 @@ jobs:
         run: npm install --omit=dev
 
       - name: Export build metadata
+        shell: bash
+        env:
+          CV_SOURCE_DIR: ${{ runner.temp }}/overleaf-cv
         run: |
-          echo "CV_BUILD_TIMESTAMP=$(git log -1 --format=%cI)" >> "$GITHUB_ENV"
-          echo "CV_BUILD_COMMIT=$(git rev-parse --short=12 HEAD)" >> "$GITHUB_ENV"
-          echo "CV_BUILD_SOURCE=GitHub Pages" >> "$GITHUB_ENV"
-          echo "CV_BUILD_URL=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" >> "$GITHUB_ENV"
+          set -euo pipefail
+
+          overleaf_timestamp="$(git -C "$CV_SOURCE_DIR" log -1 --format=%cI)"
+          overleaf_revision="$(git -C "$CV_SOURCE_DIR" rev-parse --short=12 HEAD)"
+          website_revision="$(git rev-parse --short=12 HEAD)"
+
+          {
+            echo "CV_BUILD_TIMESTAMP=${overleaf_timestamp}"
+            echo "CV_BUILD_COMMIT=${website_revision}"
+            echo "CV_BUILD_SOURCE=Overleaf ${overleaf_revision} via GitHub Pages"
+            echo "CV_BUILD_URL=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          } >> "$GITHUB_ENV"
 
       - name: Build website
-        run: npm run build
+        env:
+          CV_SOURCE_DIR: ${{ runner.temp }}/overleaf-cv
+        run: npm run build:website
+
+      - name: Validate generated website
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s website/dist/index.html
+          test -s website/dist/assets/cv-data.json
+
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+
+          const data = JSON.parse(
+            fs.readFileSync("website/dist/assets/cv-data.json", "utf8"),
+          );
+          const sections = [
+            "research",
+            "education",
+            "training",
+            "publications",
+            "skills",
+            "activities",
+          ];
+
+          for (const section of sections) {
+            if (!Array.isArray(data[section]) || data[section].length === 0) {
+              throw new Error(`Generated CV section is empty: ${section}`);
+            }
+          }
+          if (data.publications.some((publication) => !publication.title)) {
+            throw new Error("At least one generated publication has no title");
+          }
+
+          console.log(
+            "Generated CV counts:",
+            Object.fromEntries(
+              sections.map((section) => [section, data[section].length]),
+            ),
+          );
+          NODE
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

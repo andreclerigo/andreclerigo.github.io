@@ -14,7 +14,13 @@ const execFileAsync = promisify(execFile);
 const buildMetadata = await resolveBuildMetadata();
 
 const infoTex = await fs.readFile(path.join(sourceDir, "data", "cv-info.tex"), "utf8");
-const contentTex = await fs.readFile(path.join(sourceDir, "data", "cv-content.tex"), "utf8");
+const legacyContentTex = await readTextIfExists(path.join(sourceDir, "data", "cv-content.tex"));
+const recordsTex = await readTextIfExists(path.join(sourceDir, "data", "cv-records.tex"));
+if (!legacyContentTex && !recordsTex) {
+  throw new Error(
+    "Could not find a supported CV data source. Expected data/cv-content.tex or data/cv-records.tex",
+  );
+}
 const evidence = JSON.parse(
   await fs.readFile(path.join(root, "website", "data", "evidence.json"), "utf8"),
 );
@@ -24,8 +30,8 @@ const longCvPdfAvailable = await fileExists(path.join(sourceDir, "cv-long.pdf"))
 let macroTextValues = {};
 let macroUrlValues = {};
 
-const infoCommands = Object.fromEntries(
-  [
+const infoCommands = Object.fromEntries([
+  ...[
     "CVFullName",
     "CVCitationName",
     "CVShortName",
@@ -48,7 +54,11 @@ const infoCommands = Object.fromEntries(
     "CVCurrentAffiliation",
     "CVMainResearchArea",
   ].map((name) => [name, extractNewCommand(infoTex, name)]),
-);
+  ...["CVPhDTitle", "CVMScTitle", "CVResearchSummitTitle"].map((name) => [
+    name,
+    extractOptionalNewCommand(infoTex, name),
+  ]),
+]);
 
 macroTextValues = Object.fromEntries(
   Object.entries(infoCommands).map(([name, value]) => [name, latexToText(value)]),
@@ -57,6 +67,7 @@ macroUrlValues = Object.fromEntries(
   Object.entries(infoCommands).map(([name, value]) => [name, cleanUrl(latexToText(value))]),
 );
 
+const parsedContent = recordsTex ? parseRecordContent(recordsTex) : parseLegacyContent(legacyContentTex);
 const cv = {
   person: {
     name: latexToText(infoCommands.CVFullName),
@@ -74,14 +85,7 @@ const cv = {
       { label: "ResearchGate", url: cleanUrl(latexToText(infoCommands.CVResearchGate)) },
     ],
   },
-  intro: latexToHtml(extractNewCommand(contentTex, "CVShortIntro")),
-  introText: latexToText(extractNewCommand(contentTex, "CVShortIntro")),
-  research: parseRubricEntries(extractNewCommand(contentTex, "CVShortResearchExperience")),
-  education: parseRubricEntries(extractNewCommand(contentTex, "CVShortEducation")),
-  training: parseRubricEntries(extractNewCommand(contentTex, "CVShortTraining")),
-  publications: parsePublications(extractNewCommand(contentTex, "CVShortPublications")),
-  skills: parseRubricEntries(extractNewCommand(contentTex, "CVShortSkills")),
-  activities: parseRubricEntries(extractNewCommand(contentTex, "CVShortMisc")),
+  ...parsedContent,
   evidence,
   downloads: {
     shortCvPdf: shortCvPdfAvailable,
@@ -89,6 +93,8 @@ const cv = {
   },
   build: buildMetadata,
 };
+
+validateCv(cv);
 
 await fs.rm(distDir, { recursive: true, force: true });
 await fs.mkdir(assetsDir, { recursive: true });
@@ -103,6 +109,15 @@ await fs.writeFile(path.join(assetsDir, "cv-data.json"), `${JSON.stringify(cv, n
 await fs.writeFile(path.join(distDir, "index.html"), renderPage(cv));
 
 console.log(`Built website at ${path.relative(root, distDir)}/index.html from ${path.relative(root, sourceDir)}`);
+
+async function readTextIfExists(file) {
+  try {
+    return await fs.readFile(file, "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") return "";
+    throw error;
+  }
+}
 
 async function copyIfExists(from, to) {
   try {
@@ -122,15 +137,26 @@ async function fileExists(file) {
 }
 
 function extractNewCommand(source, name) {
-  const needle = `\\newcommand{\\${name}}`;
-  const start = source.indexOf(needle);
-  if (start === -1) {
+  const declaration = new RegExp(
+    `\\\\(?:newcommand|renewcommand|providecommand)\\*?\\s*\\{\\\\${name}\\}`,
+  );
+  const match = declaration.exec(source);
+  if (!match) {
     throw new Error(`Could not find \\${name}`);
   }
-  let index = start + needle.length;
+  let index = match.index + match[0].length;
   while (/\s/.test(source[index])) index += 1;
   const parsed = parseGroup(source, index);
   return stripLeadingComment(parsed.content.trim());
+}
+
+function extractOptionalNewCommand(source, name) {
+  try {
+    return extractNewCommand(source, name);
+  } catch (error) {
+    if (error.message === `Could not find \\${name}`) return "";
+    throw error;
+  }
 }
 
 function parseGroup(source, openIndex) {
@@ -141,6 +167,12 @@ function parseGroup(source, openIndex) {
   const start = openIndex + 1;
   for (let index = openIndex; index < source.length; index += 1) {
     const char = source[index];
+    if (char === "%" && source[index - 1] !== "\\") {
+      const newline = source.indexOf("\n", index);
+      if (newline === -1) break;
+      index = newline;
+      continue;
+    }
     if (char === "\\") {
       index += 1;
       continue;
@@ -158,6 +190,229 @@ function parseGroup(source, openIndex) {
 
 function stripLeadingComment(value) {
   return value.replace(/^\s*%\s*/, "").replace(/\s*%$/, "").trim();
+}
+
+function parseLegacyContent(source) {
+  const introSource = extractNewCommand(source, "CVShortIntro");
+  return {
+    intro: latexToHtml(introSource),
+    introText: latexToText(introSource),
+    research: parseRubricEntries(extractNewCommand(source, "CVShortResearchExperience")),
+    education: parseRubricEntries(extractNewCommand(source, "CVShortEducation")),
+    training: parseRubricEntries(extractNewCommand(source, "CVShortTraining")),
+    publications: parsePublications(extractNewCommand(source, "CVShortPublications")),
+    skills: parseRubricEntries(extractNewCommand(source, "CVShortSkills")),
+    activities: parseRubricEntries(extractNewCommand(source, "CVShortMisc")),
+  };
+}
+
+function parseRecordContent(source) {
+  const introSource = extractNewCommand(source, "CVShortProfileText");
+  const projectSource = [
+    extractNewCommand(source, "CVOngoingProjectData"),
+    extractNewCommand(source, "CVCompletedProjectData"),
+  ].join("\n");
+  const publicationSource = [
+    extractNewCommand(source, "CVJournalPublicationData"),
+    extractNewCommand(source, "CVConferencePublicationData"),
+    extractNewCommand(source, "CVOutreachPublicationData"),
+  ].join("\n");
+
+  const research = parseCommandCalls(projectSource, "CVProjectItem", 8).map((args) => {
+    const [appointmentDates, , projectTitle, institution, funding, role] = args;
+    return createTimelineEntry(
+      appointmentDates,
+      role,
+      `\\emph{${projectTitle}}, ${institution}. Funding/reference: ${funding}.`,
+    );
+  });
+
+  const education = parseCommandCalls(
+    extractNewCommand(source, "CVEducationData"),
+    "CVEducationItem",
+    6,
+  ).map((args) => {
+    const [dates, degree, institution, grade, dissertation, note] = args;
+    const details = [`${institution}.`];
+    if (latexToText(grade)) details.push(`Final grade: ${grade}.`);
+    if (latexToText(dissertation)) details.push(`Dissertation: \\emph{${dissertation}}.`);
+    if (latexToText(note)) details.push(note);
+    return createTimelineEntry(dates, degree, details.join(" "));
+  });
+
+  const training = parseCommandCalls(
+    extractNewCommand(source, "CVTrainingData"),
+    "CVTrainingItem",
+    4,
+  ).map((args) => {
+    const [dates, title, institution, note] = args;
+    const details = latexToText(note) ? `${institution} -- ${note}.` : `${institution}.`;
+    return createTimelineEntry(dates, title, details);
+  });
+
+  const publications = parseCommandCalls(publicationSource, "CVPublicationItem", 1).map(
+    ([item]) => publicationFromLatex(item),
+  );
+
+  const skills = [
+    createCategoryEntry("Research", extractNewCommand(source, "CVResearchSkills")),
+    createCategoryEntry("Languages", extractNewCommand(source, "CVLanguages")),
+  ];
+
+  const awards = parseCommandCalls(
+    extractNewCommand(source, "CVAwardData"),
+    "CVAwardItem",
+    3,
+  ).map(([dates, shortText]) => `\\textbf{${dates}}: ${shortText}`);
+  const teaching = parseCommandCalls(
+    extractNewCommand(source, "CVTeachingData"),
+    "CVTeachingItem",
+    4,
+  ).map(([dates, title, context, note]) => `\\textbf{${dates}}: \\emph{${title}}, ${context}. ${note}`);
+  const leadership = parseCommandCalls(
+    extractNewCommand(source, "CVLeadershipData"),
+    "CVLeadershipItem",
+    3,
+  ).map(([dates, role, organization]) => `\\textbf{${dates}}: ${role}, ${organization}.`);
+  const reviewing = [
+    ...parseCommandCalls(
+      extractNewCommand(source, "CVJournalReviewData"),
+      "CVReviewItem",
+      2,
+    ),
+    ...parseCommandCalls(
+      extractNewCommand(source, "CVConferenceReviewData"),
+      "CVReviewItem",
+      2,
+    ),
+  ].map(([dates, venue]) => `\\textbf{${dates}}: \\emph{${venue}}.`);
+  const talks = parseCommandCalls(
+    extractNewCommand(source, "CVTalkData"),
+    "CVTalkItem",
+    5,
+  ).map(([dates, , , shortText]) => `\\textbf{${dates}}: ${shortText}`);
+  const demonstrations = parseCommandCalls(
+    extractNewCommand(source, "CVDemonstrationData"),
+    "CVDemonstrationItem",
+    5,
+  ).map(([dates, title, location]) => `\\textbf{${dates}}: ${title}${latexToText(location) ? `, ${location}` : ""}.`);
+
+  return {
+    intro: latexToHtml(introSource),
+    introText: latexToText(introSource),
+    research,
+    education,
+    training,
+    publications,
+    skills,
+    activities: [
+      createActivityEntry("Awards", awards),
+      createActivityEntry("Teaching", teaching),
+      createActivityEntry("Leadership", leadership),
+      createActivityEntry("Reviewing", reviewing),
+      createActivityEntry("Activities", [...talks, ...demonstrations]),
+    ],
+  };
+}
+
+function parseCommandCalls(source, name, arity) {
+  source = stripLatexComments(source);
+  const calls = [];
+  const needle = `\\${name}`;
+  let cursor = 0;
+
+  while (cursor < source.length) {
+    const commandIndex = source.indexOf(needle, cursor);
+    if (commandIndex === -1) break;
+    let index = commandIndex + needle.length;
+    if (/[A-Za-z@]/.test(source[index] || "")) {
+      cursor = index;
+      continue;
+    }
+
+    const args = [];
+    for (let argument = 0; argument < arity; argument += 1) {
+      index = skipLatexWhitespace(source, index);
+      if (source[index] !== "{") {
+        throw new Error(`Expected argument ${argument + 1} for \\${name} at ${index}`);
+      }
+      const parsed = parseGroup(source, index);
+      args.push(parsed.content.trim());
+      index = parsed.end;
+    }
+    calls.push(args);
+    cursor = index;
+  }
+
+  return calls;
+}
+
+function stripLatexComments(source) {
+  return source
+    .split("\n")
+    .map((line) => {
+      for (let index = 0; index < line.length; index += 1) {
+        if (line[index] !== "%") continue;
+        let precedingBackslashes = 0;
+        for (let cursor = index - 1; cursor >= 0 && line[cursor] === "\\"; cursor -= 1) {
+          precedingBackslashes += 1;
+        }
+        if (precedingBackslashes % 2 === 0) return line.slice(0, index);
+      }
+      return line;
+    })
+    .join("\n");
+}
+
+function skipLatexWhitespace(source, start) {
+  let index = start;
+  while (index < source.length) {
+    if (/\s/.test(source[index])) {
+      index += 1;
+      continue;
+    }
+    if (source[index] === "%") {
+      const newline = source.indexOf("\n", index);
+      return newline === -1 ? source.length : skipLatexWhitespace(source, newline + 1);
+    }
+    break;
+  }
+  return index;
+}
+
+function createTimelineEntry(dateSource, titleSource, summarySource) {
+  const rawBody = `\\textbf{${titleSource}}, ${summarySource}`;
+  return {
+    date: latexToText(dateSource),
+    title: latexToText(titleSource),
+    text: latexToText(rawBody),
+    summary: latexToHtml(summarySource),
+    links: extractLinks(rawBody),
+    bullets: splitLatexLines(summarySource),
+  };
+}
+
+function createCategoryEntry(label, source) {
+  return {
+    date: label,
+    title: label,
+    text: latexToText(source),
+    summary: latexToHtml(source),
+    links: extractLinks(source),
+    bullets: splitLatexLines(source),
+  };
+}
+
+function createActivityEntry(label, lines) {
+  const source = lines.filter(Boolean).join("\\par\n");
+  return {
+    date: label,
+    title: label,
+    text: latexToText(source),
+    summary: latexToHtml(source),
+    links: extractLinks(source),
+    bullets: lines.map((line) => latexToText(line)).filter(Boolean),
+  };
 }
 
 function parseRubricEntries(block) {
@@ -187,22 +442,28 @@ function parsePublications(block) {
     .slice(1)
     .map((item) => item.replace(/\\end\{list\}[\s\S]*$/, "").trim())
     .filter(Boolean)
-    .map((item) => {
-      const title = decodeLatex((item.match(/``([\s\S]*?)''/) || [])[1] || "");
-      const venue = extractFirstMacroText(item, "emph");
-      const doi = extractLinks(item).find((link) => link.url.includes("doi.org"));
-      const year = (latexToText(item).match(/\b(20\d{2})\b/) || [])[1] || "";
-      const status = /Submitted/i.test(item) ? "Submitted" : "Published";
-      return {
-        title,
-        venue,
-        year,
-        status,
-        html: latexToHtml(item),
-        text: latexToText(item),
-        doi,
-      };
-    });
+    .map((item) => publicationFromLatex(item));
+}
+
+function publicationFromLatex(item) {
+  const title = decodeLatex((item.match(/``([\s\S]*?)''/) || [])[1] || "");
+  const venue = extractFirstMacroText(item, "emph");
+  const doi = extractLinks(item).find((link) => link.url.includes("doi.org"));
+  const year = (latexToText(item).match(/\b(20\d{2})\b/) || [])[1] || "";
+  const status = /Submitted/i.test(item)
+    ? "Submitted"
+    : /forthcoming/i.test(item)
+      ? "Forthcoming"
+      : "Published";
+  return {
+    title,
+    venue,
+    year,
+    status,
+    html: latexToHtml(item),
+    text: latexToText(item),
+    doi,
+  };
 }
 
 function extractFirstMacroText(source, macro) {
@@ -259,6 +520,7 @@ function firstSentence(source) {
 
 function latexToHtml(source) {
   let value = replaceInfoMacros(source);
+  assertNoUnresolvedCvMacros(value);
   value = value.replace(/\r/g, "");
   value = value.replace(/(^|\n)\s*%.*(?=\n|$)/g, "\n");
   value = replaceHrefMacros(value);
@@ -288,6 +550,7 @@ function latexToHtml(source) {
 
 function latexToText(source) {
   let value = replaceInfoMacros(source);
+  assertNoUnresolvedCvMacros(value);
   value = value.replace(/\r/g, "");
   value = replaceHrefMacros(value, (_url, label) => latexToText(label));
   for (const macro of ["textbf", "emph", "texttt", "textsuperscript", "MakeUppercase", "CVTodo"]) {
@@ -309,6 +572,15 @@ function replaceInfoMacros(source) {
     value = value.replace(new RegExp(`\\\\${name}(?:\\{\\})?`, "g"), text);
   }
   return value;
+}
+
+function assertNoUnresolvedCvMacros(source) {
+  const unresolved = (source.match(/\\CV[A-Za-z@]+/g) || []).filter(
+    (macro) => macro !== "\\CVTodo",
+  );
+  if (unresolved.length) {
+    throw new Error(`Unresolved CV macros: ${[...new Set(unresolved)].join(", ")}`);
+  }
 }
 
 function replaceHrefMacros(source, replacement) {
@@ -634,7 +906,6 @@ function renderTimelineEntry(entry) {
     <div>
       <h4>${escapeHtml(entry.title)}</h4>
       <p>${entry.summary}</p>
-      ${entry.links.length ? `<div class="inline-links">${entry.links.map((link) => `<a href="${escapeAttribute(link.url)}" target="_blank" rel="noopener">${escapeHtml(link.label)}</a>`).join("")}</div>` : ""}
     </div>
   </article>`;
 }
@@ -645,7 +916,6 @@ function renderPublication(publication) {
     <div>
       <h3>${escapeHtml(publication.title || "Untitled publication")}</h3>
       <p>${publication.html}</p>
-      ${publication.doi ? `<a href="${escapeAttribute(publication.doi.url)}" target="_blank" rel="noopener">${escapeHtml(publication.doi.label)}</a>` : ""}
     </div>
   </article>`;
 }
@@ -770,6 +1040,39 @@ function formatTimestamp(value) {
     hour12: false,
     timeZone: "UTC",
   }).format(new Date(value))} UTC`;
+}
+
+function validateCv(data) {
+  const errors = [];
+  for (const [field, value] of Object.entries({
+    name: data.person.name,
+    shortName: data.person.shortName,
+    affiliation: data.person.affiliation,
+    email: data.person.email,
+    intro: data.introText,
+  })) {
+    if (!String(value || "").trim()) errors.push(`Missing required CV field: ${field}`);
+  }
+  for (const section of ["research", "education", "training", "publications", "skills", "activities"]) {
+    if (!Array.isArray(data[section]) || data[section].length === 0) {
+      errors.push(`CV section is empty: ${section}`);
+    }
+  }
+  const untitledPublications = data.publications.filter((publication) => !publication.title);
+  if (untitledPublications.length) {
+    errors.push(`${untitledPublications.length} publication(s) have no parsed title`);
+  }
+  for (const label of ["Awards", "Teaching", "Leadership", "Reviewing", "Activities"]) {
+    const entry = data.activities.find((activity) => activity.date === label);
+    if (!entry || entry.bullets.length === 0) errors.push(`CV activity is empty: ${label}`);
+  }
+  const unresolvedMacros = JSON.stringify(data).match(/\\CV[A-Za-z@]+/g) || [];
+  if (unresolvedMacros.length) {
+    errors.push(`Unresolved CV macros: ${[...new Set(unresolvedMacros)].join(", ")}`);
+  }
+  if (errors.length) {
+    throw new Error(`CV validation failed:\n- ${errors.join("\n- ")}`);
+  }
 }
 
 function personSchema(data) {
