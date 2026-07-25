@@ -9,6 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -170,6 +171,63 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # This repository was previously configured to publish from main:/.
+      # Until Pages is switched to "GitHub Actions" in repository settings,
+      # that legacy deployment races this workflow and can overwrite its output.
+      - name: Wait for legacy Pages deployment
+        if: github.event_name == 'push'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          find_legacy_run() {
+            gh api \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "/repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${GITHUB_SHA}&per_page=20" \
+              --jq 'first(
+                .workflow_runs[]
+                | select(.name == "pages build and deployment")
+                | [.id, .status]
+                | @tsv
+              ) // empty'
+          }
+
+          legacy_run=""
+          for _ in {1..6}; do
+            legacy_run="$(find_legacy_run)"
+            [[ -n "$legacy_run" ]] && break
+            sleep 2
+          done
+
+          if [[ -z "$legacy_run" ]]; then
+            echo "No legacy Pages run found; repository is using Actions publishing."
+            exit 0
+          fi
+
+          legacy_run_id="${legacy_run%%$'\t'*}"
+          echo "Waiting for legacy Pages run ${legacy_run_id} to finish first."
+
+          for _ in {1..60}; do
+            status="$(
+              gh api \
+                -H "Accept: application/vnd.github+json" \
+                -H "X-GitHub-Api-Version: 2022-11-28" \
+                "/repos/${GITHUB_REPOSITORY}/actions/runs/${legacy_run_id}" \
+                --jq '.status'
+            )"
+            if [[ "$status" == "completed" ]]; then
+              echo "Legacy Pages run finished; deploying the Overleaf build last."
+              exit 0
+            fi
+            sleep 5
+          done
+
+          echo "::error::Timed out waiting for legacy Pages run ${legacy_run_id}"
+          exit 1
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
