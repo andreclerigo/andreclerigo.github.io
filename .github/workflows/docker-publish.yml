@@ -7,12 +7,50 @@ on:
     - 'README.md'
     - '.github/workflows/**'
 
+permissions:
+  contents: read
+
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Fetch current CV from Overleaf
+      shell: bash
+      env:
+        OVERLEAF_GIT_TOKEN: ${{ secrets.OVERLEAF_GIT_TOKEN }}
+        OVERLEAF_PROJECT_ID: ${{ vars.OVERLEAF_PROJECT_ID || secrets.OVERLEAF_PROJECT_ID }}
+      run: |
+        set -euo pipefail
+
+        if [[ -z "${OVERLEAF_GIT_TOKEN:-}" ]]; then
+          echo "::error::Missing Actions secret OVERLEAF_GIT_TOKEN"
+          exit 1
+        fi
+        if [[ ! "${OVERLEAF_PROJECT_ID:-}" =~ ^[A-Za-z0-9_-]+$ ]]; then
+          echo "::error::Missing or invalid Actions variable/secret OVERLEAF_PROJECT_ID"
+          exit 1
+        fi
+
+        askpass="${RUNNER_TEMP}/overleaf-askpass.sh"
+        trap 'rm -f "$askpass"' EXIT
+
+        printf '%s\n' \
+          '#!/bin/sh' \
+          'case "$1" in' \
+          '  *sername*) printf "%s\n" git ;;' \
+          '  *assword*) printf "%s\n" "$OVERLEAF_GIT_TOKEN" ;;' \
+          '  *) exit 1 ;;' \
+          'esac' > "$askpass"
+        chmod 700 "$askpass"
+
+        GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0 \
+          git -c credential.helper= clone --depth 1 \
+            "https://git.overleaf.com/${OVERLEAF_PROJECT_ID}" \
+            .cv-source
     - name: Set up QEMU
       uses: docker/setup-qemu-action@v2
     - name: Set up Docker Buildx

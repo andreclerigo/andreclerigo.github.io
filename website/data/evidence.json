@@ -29,6 +29,11 @@
       "msc thesis",
       "road safety"
     ],
+    "visual": {
+      "src": "./assets/media/ieee-thesis-award.jpg",
+      "alt": "André Clérigo holding the IEEE Portugal Outstanding MSc Thesis Award with colleagues at Instituto de Telecomunicações",
+      "fit": "cover"
+    },
     "verifiedOn": "2026-05-29"
   },
   {
@@ -60,6 +65,11 @@
       "visiting student",
       "mobility"
     ],
+    "visual": {
+      "src": "./assets/media/cmu-portugal-visiting.png",
+      "alt": "CMU Portugal Visiting Students Program graphic",
+      "fit": "contain"
+    },
     "verifiedOn": "2026-05-29"
   },
   {
@@ -92,6 +102,11 @@
       "horizon europe",
       "smart cities"
     ],
+    "visual": {
+      "src": "./assets/media/6g-path.png",
+      "alt": "6G-PATH project logo",
+      "fit": "contain"
+    },
     "verifiedOn": "2026-05-29"
   },
   {
@@ -124,6 +139,11 @@
       "aveiro",
       "testbed"
     ],
+    "visual": {
+      "src": "./assets/media/6g-path.png",
+      "alt": "6G-PATH project logo",
+      "fit": "contain"
+    },
     "verifiedOn": "2026-05-29"
   },
   {
@@ -140,6 +160,11 @@
       "vru",
       "mixed reality"
     ],
+    "visual": {
+      "src": "./assets/media/instituto-telecomunicacoes.png",
+      "alt": "Instituto de Telecomunicações logo",
+      "fit": "contain"
+    },
     "verifiedOn": "2026-05-29"
   },
   {
@@ -204,6 +229,11 @@
       "project",
       "undergraduate research"
     ],
+    "visual": {
+      "src": "./assets/media/power.png",
+      "alt": "POWER — Empowering a Digital Future project logo",
+      "fit": "contain"
+    },
     "verifiedOn": "2026-05-29"
   },
   {
@@ -284,6 +314,12 @@
       "teaching",
       "kit"
     ],
+    "visual": {
+      "src": "./assets/media/kit-guest-lecture.jpg",
+      "alt": "Screenshot of André Clérigo presenting Extended Reality applied to cooperative intelligent transport systems",
+      "fit": "cover",
+      "position": "top"
+    },
     "verifiedOn": "2026-05-29"
   },
   {
@@ -300,6 +336,11 @@
       "project",
       "team"
     ],
+    "visual": {
+      "src": "./assets/media/route25.png",
+      "alt": "Route25 project logo",
+      "fit": "contain"
+    },
     "verifiedOn": "2026-05-29"
   },
   {
@@ -316,6 +357,11 @@
       "route25",
       "vnc"
     ],
+    "visual": {
+      "src": "./assets/media/route25-best-demo.jpg",
+      "alt": "Route25 team receiving the Best Demo Award at IEEE VNC 2025",
+      "fit": "cover"
+    },
     "verifiedOn": "2026-05-29"
   },
   {
@@ -332,6 +378,11 @@
       "smart cities",
       "photos"
     ],
+    "visual": {
+      "src": "./assets/media/route25.png",
+      "alt": "Route25 project logo",
+      "fit": "contain"
+    },
     "verifiedOn": "2026-05-29"
   },
   {

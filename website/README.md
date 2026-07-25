@@ -1,15 +1,24 @@
 # CV website
 
-The website is generated from:
+The website is generated from the live Overleaf project supplied through
+`CV_SOURCE_DIR`. Supported source layouts are:
 
-- `../overleaf/data/cv-info.tex`
-- `../overleaf/data/cv-content.tex`
-- `../overleaf/photo.jpg`
-- `website/data/evidence.json`
+- `data/cv-info.tex` plus `data/cv-records.tex` (current record-based format)
+- `data/cv-info.tex` plus `data/cv-content.tex` (legacy format)
+- `photo.jpg`
 
-Run `npm run build` from the repository root to rebuild `website/dist`.
+Public evidence metadata is stored in `website/data/evidence.json`, and its
+local visual assets are stored in `website/src/media`.
 
-Optional PDFs are copied from `../overleaf` only when `cv-short.pdf` and `cv-long.pdf` exist. They are not compiled by the website build and are intentionally omitted from the public repository.
+Run `CV_SOURCE_DIR=/path/to/overleaf npm run build` from the repository root to
+rebuild `website/dist`.
+
+Optional PDFs are copied from `CV_SOURCE_DIR` only when `cv-short.pdf` and
+`cv-long.pdf` exist. They are not compiled by the website build.
+
+The record-based parser presents compact CV text by default and preserves the
+longer project, award, talk, and demonstration fields in native expandable
+disclosures. Training and skills are also rendered directly on the page.
 
 ## Footer metadata
 
@@ -27,3 +36,34 @@ The public proof links live in `website/data/evidence.json`. Use it for:
 - community and leadership sources.
 
 Each item can be marked with `"featured": true` to place it in the top selected-work grid.
+
+An item may include a local image:
+
+```json
+{
+  "visual": {
+    "src": "./assets/media/example.jpg",
+    "alt": "Concise description of the image",
+    "fit": "cover"
+  }
+}
+```
+
+Use `"fit": "contain"` for logos. Keep the corresponding file in
+`website/src/media`; the build validates both its path and alt text.
+
+## Visual asset sources
+
+The local media files identify existing CV entries and were downloaded from
+their corresponding public source pages:
+
+- `6g-path.png` — 6G-PATH
+- `route25.png` — Route25
+- `power.png` — POWER project page at CISUC
+- `instituto-telecomunicacoes.png` — Instituto de Telecomunicações
+- `cmu-portugal-visiting.png` — CMU Portugal Visiting Students Program
+- `ieee-thesis-award.jpg` and `route25-best-demo.jpg` — IT news coverage
+- `kit-guest-lecture.jpg` — the public LinkedIn post linked by its evidence item
+
+Do not replace these with unrelated stock imagery. Update the evidence URL,
+alt text, and local asset together when a source changes.

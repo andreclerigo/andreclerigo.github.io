@@ -7,11 +7,17 @@ import { promisify } from "node:util";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
-const sourceDir = path.resolve(root, process.env.CV_SOURCE_DIR || "overleaf");
+const sourceDir = path.resolve(root, process.env.CV_SOURCE_DIR || ".cv-source");
 const distDir = path.join(root, "website", "dist");
 const assetsDir = path.join(distDir, "assets");
 const execFileAsync = promisify(execFile);
 const buildMetadata = await resolveBuildMetadata();
+
+if (!(await fileExists(path.join(sourceDir, "data", "cv-info.tex")))) {
+  throw new Error(
+    `CV source not found at ${sourceDir}. Clone the Overleaf project there or set CV_SOURCE_DIR.`,
+  );
+}
 
 const infoTex = await fs.readFile(path.join(sourceDir, "data", "cv-info.tex"), "utf8");
 const legacyContentTex = await readTextIfExists(path.join(sourceDir, "data", "cv-content.tex"));
@@ -95,9 +101,13 @@ const cv = {
 };
 
 validateCv(cv);
+await validateVisualAssets(cv.evidence);
 
 await fs.rm(distDir, { recursive: true, force: true });
 await fs.mkdir(assetsDir, { recursive: true });
+await fs.cp(path.join(root, "website", "src", "media"), path.join(assetsDir, "media"), {
+  recursive: true,
+});
 await fs.copyFile(path.join(sourceDir, "photo.jpg"), path.join(assetsDir, "photo.jpg"));
 await copyIfExists(path.join(sourceDir, "cv-short.pdf"), path.join(assetsDir, "cv-short.pdf"));
 await copyIfExists(path.join(sourceDir, "cv-long.pdf"), path.join(assetsDir, "cv-long.pdf"));
@@ -219,11 +229,27 @@ function parseRecordContent(source) {
   ].join("\n");
 
   const research = parseCommandCalls(projectSource, "CVProjectItem", 8).map((args) => {
-    const [appointmentDates, , projectTitle, institution, funding, role] = args;
+    const [
+      appointmentDates,
+      projectDates,
+      projectTitle,
+      institution,
+      funding,
+      role,
+      shortDetail,
+      longDetail,
+    ] = args;
     return createTimelineEntry(
       appointmentDates,
       role,
-      `\\emph{${projectTitle}}, ${institution}. Funding/reference: ${funding}.`,
+      [
+        `\\emph{${projectTitle}}, ${institution}.`,
+        latexToText(projectDates) ? `Project period: ${projectDates}.` : "",
+        `Funding/reference: ${funding}.`,
+      ]
+        .filter(Boolean)
+        .join(" "),
+      longDetail || shortDetail,
     );
   });
 
@@ -263,17 +289,21 @@ function parseRecordContent(source) {
     extractNewCommand(source, "CVAwardData"),
     "CVAwardItem",
     3,
-  ).map(([dates, shortText]) => `\\textbf{${dates}}: ${shortText}`);
+  ).map(([dates, shortText, longText]) => createActivityItem(dates, shortText, longText));
   const teaching = parseCommandCalls(
     extractNewCommand(source, "CVTeachingData"),
     "CVTeachingItem",
     4,
-  ).map(([dates, title, context, note]) => `\\textbf{${dates}}: \\emph{${title}}, ${context}. ${note}`);
+  ).map(([dates, title, context, note]) =>
+    createActivityItem(dates, `\\emph{${title}}, ${context}. ${note}`),
+  );
   const leadership = parseCommandCalls(
     extractNewCommand(source, "CVLeadershipData"),
     "CVLeadershipItem",
     3,
-  ).map(([dates, role, organization]) => `\\textbf{${dates}}: ${role}, ${organization}.`);
+  ).map(([dates, role, organization]) =>
+    createActivityItem(dates, `${role}, ${organization}.`),
+  );
   const reviewing = [
     ...parseCommandCalls(
       extractNewCommand(source, "CVJournalReviewData"),
@@ -285,17 +315,29 @@ function parseRecordContent(source) {
       "CVReviewItem",
       2,
     ),
-  ].map(([dates, venue]) => `\\textbf{${dates}}: \\emph{${venue}}.`);
+  ].map(([dates, venue]) => createActivityItem(dates, `\\emph{${venue}}.`));
   const talks = parseCommandCalls(
     extractNewCommand(source, "CVTalkData"),
     "CVTalkItem",
     5,
-  ).map(([dates, , , shortText]) => `\\textbf{${dates}}: ${shortText}`);
+  ).map(([dates, title, context, shortText, longText]) =>
+    createActivityItem(
+      dates,
+      shortText || `${title}${latexToText(context) ? `, ${context}` : ""}.`,
+      longText,
+    ),
+  );
   const demonstrations = parseCommandCalls(
     extractNewCommand(source, "CVDemonstrationData"),
     "CVDemonstrationItem",
     5,
-  ).map(([dates, title, location]) => `\\textbf{${dates}}: ${title}${latexToText(location) ? `, ${location}` : ""}.`);
+  ).map(([dates, title, location, shortText, longText]) =>
+    createActivityItem(
+      dates,
+      shortText || `${title}${latexToText(location) ? `, ${location}` : ""}.`,
+      longText,
+    ),
+  );
 
   return {
     intro: latexToHtml(introSource),
@@ -380,13 +422,16 @@ function skipLatexWhitespace(source, start) {
   return index;
 }
 
-function createTimelineEntry(dateSource, titleSource, summarySource) {
+function createTimelineEntry(dateSource, titleSource, summarySource, detailSource = "") {
   const rawBody = `\\textbf{${titleSource}}, ${summarySource}`;
+  const detailText = latexToText(detailSource);
   return {
     date: latexToText(dateSource),
     title: latexToText(titleSource),
     text: latexToText(rawBody),
     summary: latexToHtml(summarySource),
+    detail: detailText ? latexToHtml(detailSource) : "",
+    detailText,
     links: extractLinks(rawBody),
     bullets: splitLatexLines(summarySource),
   };
@@ -403,15 +448,39 @@ function createCategoryEntry(label, source) {
   };
 }
 
-function createActivityEntry(label, lines) {
-  const source = lines.filter(Boolean).join("\\par\n");
+function createActivityItem(dateSource, summarySource, detailSource = "") {
+  const source = `\\textbf{${dateSource}}: ${summarySource}`;
+  const detailText = latexToText(detailSource);
+  return {
+    source,
+    text: latexToText(source),
+    html: latexToHtml(source),
+    detail: detailText ? latexToHtml(detailSource) : "",
+    detailText,
+  };
+}
+
+function createActivityEntry(label, items) {
+  const normalizedItems = items.filter(Boolean).map((item) =>
+    typeof item === "string"
+      ? {
+          source: item,
+          text: latexToText(item),
+          html: latexToHtml(item),
+          detail: "",
+          detailText: "",
+        }
+      : item,
+  );
+  const source = normalizedItems.map((item) => item.source).join("\\par\n");
   return {
     date: label,
     title: label,
     text: latexToText(source),
     summary: latexToHtml(source),
     links: extractLinks(source),
-    bullets: lines.map((line) => latexToText(line)).filter(Boolean),
+    bullets: normalizedItems.map((item) => item.text).filter(Boolean),
+    items: normalizedItems.map(({ source: _source, ...item }) => item),
   };
 }
 
@@ -684,11 +753,11 @@ function decodeLatex(source) {
 }
 
 function renderPage(data) {
-  const projectHighlights = evidenceById(data, [
-    "6g-path-cordis",
-    "safexcity-it",
-    "route25-it-project",
-    "power-it",
+  const projectHighlights = evidenceWithCvDetail(data, [
+    ["6g-path-cordis", "6G-PATH"],
+    ["safexcity-it", "SafeXCity"],
+    ["route25-it-project", "Route 25"],
+    ["power-it", "POWER"],
   ]);
   const projectOutputs = evidenceById(data, [
     "6g-path-aveiro-trial",
@@ -739,6 +808,7 @@ function renderPage(data) {
     <nav aria-label="Main navigation">
       <a href="#projects">Projects</a>
       <a href="#timeline">Timeline</a>
+      <a href="#development">Skills</a>
       <a href="#publications">Publications</a>
       <a href="#recognition">Recognition</a>
       <a href="#contact">Contact</a>
@@ -806,6 +876,31 @@ function renderPage(data) {
       </div>
     </section>
 
+    <section id="development" class="section-block">
+      <div class="section-heading">
+        <p class="eyebrow">Continued development</p>
+        <h2>Training and working methods</h2>
+      </div>
+      <div class="development-grid">
+        <div class="development-column">
+          <div class="column-heading">
+            ${renderIcon("training")}
+            <h3>Recent training</h3>
+          </div>
+          ${data.training.map(renderTimelineEntry).join("")}
+        </div>
+        <div class="development-column">
+          <div class="column-heading">
+            ${renderIcon("skills")}
+            <h3>Skills and languages</h3>
+          </div>
+          <div class="skill-grid">
+            ${data.skills.map(renderSkillCard).join("")}
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="publications" class="section-block">
       <div class="section-heading">
         <p class="eyebrow">Scientific production</p>
@@ -854,8 +949,8 @@ function renderPage(data) {
         <p>The public website intentionally uses professional channels only. Phone number and home address are not published here.</p>
       </div>
       <div class="contact-links">
-        <a href="mailto:${escapeAttribute(data.person.email)}">${escapeHtml(data.person.email)}</a>
-        ${data.person.profiles.map((profile) => `<a href="${escapeAttribute(profile.url)}" target="_blank" rel="noopener">${escapeHtml(profile.label)}</a>`).join("")}
+        <a href="mailto:${escapeAttribute(data.person.email)}">${renderIcon("email")}<span>${escapeHtml(data.person.email)}</span></a>
+        ${data.person.profiles.map(renderProfileLink).join("")}
       </div>
     </section>
   </main>
@@ -876,6 +971,22 @@ function evidenceById(data, ids) {
   return ids.map((id) => data.evidence.find((item) => item.id === id)).filter(Boolean);
 }
 
+function evidenceWithCvDetail(data, items) {
+  return items
+    .map(([id, needle]) => {
+      const evidence = data.evidence.find((item) => item.id === id);
+      if (!evidence) return null;
+      const record = data.research.find((entry) =>
+        entry.text.toLocaleLowerCase().includes(needle.toLocaleLowerCase()),
+      );
+      return {
+        ...evidence,
+        detail: record?.detail || "",
+      };
+    })
+    .filter(Boolean);
+}
+
 function renderHeroActions(data) {
   const links = [];
   if (data.downloads.shortCvPdf) {
@@ -888,14 +999,23 @@ function renderHeroActions(data) {
   return `<div class="action-row">${links.join("")}</div>`;
 }
 
+function renderProfileLink(profile) {
+  return `<a href="${escapeAttribute(profile.url)}" target="_blank" rel="noopener">
+    ${renderIcon(profile.label)}
+    <span>${escapeHtml(profile.label)}</span>
+  </a>`;
+}
+
 function renderFeatureCard(item) {
   return `<article class="feature-card">
+    ${renderEvidenceMedia(item, "feature-media")}
     <div class="card-meta">
-      <span>${escapeHtml(displayKind(item.kind))}</span>
+      <span class="kind-label">${renderIcon(item.kind)}${escapeHtml(displayKind(item.kind))}</span>
       <span>${escapeHtml(item.source)}</span>
     </div>
     <h3>${escapeHtml(item.title)}</h3>
     <p>${escapeHtml(item.summary)}</p>
+    ${renderDetailDisclosure(item.detail, "Project detail")}
     <a href="${escapeAttribute(item.url)}" target="_blank" rel="noopener">Open link</a>
   </article>`;
 }
@@ -906,7 +1026,15 @@ function renderTimelineEntry(entry) {
     <div>
       <h4>${escapeHtml(entry.title)}</h4>
       <p>${entry.summary}</p>
+      ${renderDetailDisclosure(entry.detail)}
     </div>
+  </article>`;
+}
+
+function renderSkillCard(entry) {
+  return `<article class="skill-card">
+    <h4>${escapeHtml(entry.title)}</h4>
+    <p>${entry.summary}</p>
   </article>`;
 }
 
@@ -922,16 +1050,30 @@ function renderPublication(publication) {
 
 function renderActivity(label, entry) {
   if (!entry) return "";
+  const items = Array.isArray(entry.items) && entry.items.length
+    ? entry.items
+        .map(
+          (item) => `<li>
+            <div>${item.html}</div>
+            ${renderDetailDisclosure(item.detail)}
+          </li>`,
+        )
+        .join("")
+    : entry.bullets.map((bullet) => `<li>${escapeHtml(bullet)}</li>`).join("");
   return `<article class="compact-card">
-    <h3>${escapeHtml(label)}</h3>
-    <ul>${entry.bullets.map((bullet) => `<li>${escapeHtml(bullet)}</li>`).join("")}</ul>
+    <div class="compact-card-heading">
+      ${renderIcon(label)}
+      <h3>${escapeHtml(label)}</h3>
+    </div>
+    <ul class="activity-list">${items}</ul>
   </article>`;
 }
 
 function renderUpdateCard(item) {
   return `<article class="update-card">
+    ${renderEvidenceMedia(item, "update-media")}
     <div class="card-meta">
-      <span>${escapeHtml(displayKind(item.kind))}</span>
+      <span class="kind-label">${renderIcon(item.kind)}${escapeHtml(displayKind(item.kind))}</span>
       <span>${escapeHtml(item.source)}</span>
     </div>
     <h3>${escapeHtml(item.title)}</h3>
@@ -943,6 +1085,7 @@ function renderUpdateCard(item) {
 function renderHighlightRow(item) {
   const tags = renderTags(item.tags);
   return `<article class="highlight-row">
+    ${renderEvidenceMedia(item, "highlight-media")}
     <div>
       <h3>${escapeHtml(item.title)}</h3>
       <p>${escapeHtml(item.summary)}</p>
@@ -952,6 +1095,28 @@ function renderHighlightRow(item) {
   </article>`;
 }
 
+function renderEvidenceMedia(item, className) {
+  if (item.visual?.src) {
+    const fit = item.visual.fit === "contain" ? " contain" : "";
+    const position = item.visual.position === "top" ? " position-top" : "";
+    return `<figure class="${className}${fit}${position}">
+      <img src="${escapeAttribute(item.visual.src)}" alt="${escapeAttribute(item.visual.alt || "")}" loading="lazy" decoding="async">
+    </figure>`;
+  }
+  return `<div class="${className} visual-fallback" aria-hidden="true">${renderIcon(item.kind)}</div>`;
+}
+
+function renderDetailDisclosure(detail, label = "More detail") {
+  if (!String(detail || "").trim()) return "";
+  return `<details class="detail-disclosure">
+    <summary>
+      <span>${escapeHtml(label)}</span>
+      ${renderIcon("chevron")}
+    </summary>
+    <div class="detail-copy">${detail}</div>
+  </details>`;
+}
+
 function displayKind(kind) {
   return (
     {
@@ -959,6 +1124,36 @@ function displayKind(kind) {
       source: "public source",
     }[kind] || kind
   );
+}
+
+function renderIcon(kind) {
+  const normalized = String(kind || "").toLowerCase();
+  const paths = {
+    project: '<path d="M4 8.5h16v10.5H4z"/><path d="M8 8.5V6h8v2.5M4 12h16"/>',
+    award: '<path d="M8 3h8l-1 6-3 2-3-2z"/><path d="M12 11v4M8.5 21l3.5-6 3.5 6-3.5-1.5z"/>',
+    news: '<path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    social: '<path d="M6 8v10M6 5.5v.1M10 18v-6a3 3 0 0 1 6 0v6M10 9v9"/>',
+    dissemination: '<path d="M4 13h3l8 4V7l-8 4H4z"/><path d="M7 13l1 6h3"/>',
+    source: '<path d="M10 13a4 4 0 0 0 5.7 0l2.1-2.1a4 4 0 0 0-5.7-5.7L11 6.3"/><path d="M14 11a4 4 0 0 0-5.7 0l-2.1 2.1a4 4 0 0 0 5.7 5.7l1.1-1.1"/>',
+    profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    email: '<path d="M3 5h18v14H3z"/><path d="m3 7 9 7 9-7"/>',
+    github: '<path d="M9 19c-4 1.2-4-2-5-2.5M14 22v-3.1c0-.9.1-1.5-.4-2 3.3-.4 6.8-1.6 6.8-7.3a5.7 5.7 0 0 0-1.5-4c.2-.4.7-1.9-.1-4-1.2-.4-4 1.5-4 1.5a13.7 13.7 0 0 0-7.2 0s-2.8-1.9-4-1.5c-.8 2.1-.3 3.6-.1 4A5.7 5.7 0 0 0 2 9.6c0 5.7 3.5 6.9 6.8 7.3-.4.4-.7 1-.7 2V22"/>',
+    linkedin: '<path d="M6 8v10M6 5.5v.1M10 18v-6a3 3 0 0 1 6 0v6M10 9v9"/>',
+    orcid: '<circle cx="12" cy="12" r="9"/><path d="M9 8v8M9 6.5v.1M12 8h2a4 4 0 0 1 0 8h-2z"/>',
+    "google scholar": '<path d="M3 9l9-5 9 5-9 5z"/><path d="M6 12v4c3 2 9 2 12 0v-4"/>',
+    researchgate: '<path d="M7 5v14M7 5h5a4 4 0 0 1 0 8H7M13 13l4 6"/>',
+    "instituto de telecomunicacoes": '<path d="M4 21V8l8-5 8 5v13M8 21v-8h8v8M3 21h18"/>',
+    training: '<path d="M3 7l9-4 9 4-9 4z"/><path d="M7 9.5V15c3 2 7 2 10 0V9.5"/>',
+    skills: '<path d="M4 7h16M7 4v6M4 17h16M16 14v6"/>',
+    awards: '<path d="M8 3h8l-1 6-3 2-3-2z"/><path d="M12 11v4M8.5 21l3.5-6 3.5 6-3.5-1.5z"/>',
+    teaching: '<path d="M3 7l9-4 9 4-9 4z"/><path d="M7 9.5V15c3 2 7 2 10 0V9.5"/>',
+    leadership: '<circle cx="12" cy="7" r="3"/><circle cx="5" cy="11" r="2"/><circle cx="19" cy="11" r="2"/><path d="M7 20a5 5 0 0 1 10 0M2 19a3 3 0 0 1 4-2.8M22 19a3 3 0 0 0-4-2.8"/>',
+    reviewing: '<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+    activities: '<path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8"/>',
+    chevron: '<path d="m8 10 4 4 4-4"/>',
+  };
+  const path = paths[normalized] || paths.source;
+  return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
 }
 
 function renderTags(tags) {
@@ -1070,8 +1265,32 @@ function validateCv(data) {
   if (unresolvedMacros.length) {
     errors.push(`Unresolved CV macros: ${[...new Set(unresolvedMacros)].join(", ")}`);
   }
+  for (const item of data.evidence.filter((entry) => entry.visual)) {
+    if (!/^\.\/assets\/media\/[A-Za-z0-9._-]+$/.test(item.visual.src || "")) {
+      errors.push(`Invalid visual asset path for evidence item: ${item.id}`);
+    }
+    if (!String(item.visual.alt || "").trim()) {
+      errors.push(`Missing visual alt text for evidence item: ${item.id}`);
+    }
+    if (item.visual.fit && !["cover", "contain"].includes(item.visual.fit)) {
+      errors.push(`Invalid visual fit for evidence item: ${item.id}`);
+    }
+    if (item.visual.position && item.visual.position !== "top") {
+      errors.push(`Invalid visual position for evidence item: ${item.id}`);
+    }
+  }
   if (errors.length) {
     throw new Error(`CV validation failed:\n- ${errors.join("\n- ")}`);
+  }
+}
+
+async function validateVisualAssets(evidenceItems) {
+  for (const item of evidenceItems.filter((entry) => entry.visual)) {
+    const relativePath = item.visual.src.replace(/^\.\/assets\//, "");
+    const sourcePath = path.join(root, "website", "src", relativePath);
+    if (!(await fileExists(sourcePath))) {
+      throw new Error(`Visual asset does not exist for evidence item ${item.id}: ${sourcePath}`);
+    }
   }
 }
 

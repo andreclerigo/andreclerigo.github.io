@@ -10,6 +10,7 @@
   --accent-3: #2f7d45;
   --mark: #b98900;
   --shadow: 0 18px 45px rgba(16, 24, 40, 0.12);
+  --shadow-soft: 0 10px 30px rgba(16, 24, 40, 0.08);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
@@ -288,24 +289,37 @@ h4 {
 
 .feature-card,
 .compact-card,
-.update-card {
+.update-card,
+.skill-card {
   min-width: 0;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--surface);
   box-shadow: var(--shadow);
+  overflow: hidden;
 }
 
 .feature-card {
   display: flex;
   flex-direction: column;
-  min-height: 230px;
-  padding: 1.2rem;
+  min-height: 390px;
+}
+
+.feature-card > :not(.feature-media),
+.update-card > :not(.update-media) {
+  margin-right: 1.2rem;
+  margin-left: 1.2rem;
+}
+
+.feature-card > .card-meta,
+.update-card > .card-meta {
+  margin-top: 1.05rem;
 }
 
 .feature-card p,
 .update-card p,
 .compact-card li,
+.skill-card p,
 .highlight-row p,
 .publication-item p,
 .timeline-entry p,
@@ -313,8 +327,9 @@ h4 {
   color: var(--muted);
 }
 
-.feature-card a {
+.feature-card > a {
   margin-top: auto;
+  margin-bottom: 1.2rem;
   font-weight: 800;
 }
 
@@ -327,13 +342,62 @@ h4 {
 .update-card {
   display: flex;
   flex-direction: column;
-  min-height: 220px;
-  padding: 1.15rem;
+  min-height: 360px;
 }
 
-.update-card a {
+.update-card > a {
   margin-top: auto;
+  margin-bottom: 1.15rem;
   font-weight: 800;
+}
+
+.feature-media,
+.update-media,
+.highlight-media {
+  position: relative;
+  margin: 0;
+  background:
+    linear-gradient(135deg, rgba(8, 127, 140, 0.13), rgba(179, 38, 30, 0.08)),
+    #eef2f5;
+  overflow: hidden;
+}
+
+.feature-media,
+.update-media {
+  width: 100%;
+  height: 172px;
+  border-bottom: 1px solid var(--line);
+}
+
+.feature-media img,
+.update-media img,
+.highlight-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.feature-media.contain img,
+.update-media.contain img,
+.highlight-media.contain img {
+  padding: 1.5rem;
+  background: #fff;
+  object-fit: contain;
+}
+
+.position-top img {
+  object-position: center top;
+}
+
+.visual-fallback {
+  display: grid;
+  place-items: center;
+  color: var(--accent-2);
+}
+
+.visual-fallback .icon {
+  width: 48px;
+  height: 48px;
 }
 
 .card-meta {
@@ -350,6 +414,20 @@ h4 {
 .card-meta span:first-child,
 .tag-row span {
   color: var(--accent);
+}
+
+.kind-label,
+.column-heading,
+.compact-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: 0 0 auto;
 }
 
 .timeline-layout {
@@ -397,10 +475,83 @@ h4 {
   font-weight: 800;
 }
 
+.development-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: start;
+}
+
+.development-column {
+  min-width: 0;
+}
+
+.column-heading {
+  margin-bottom: 0.7rem;
+  color: var(--accent-2);
+}
+
+.column-heading .icon {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.skill-grid {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.skill-card {
+  padding: 1.15rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.skill-card p {
+  margin: 0.6rem 0 0;
+}
+
+.detail-disclosure {
+  margin: 0.8rem 0 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.detail-disclosure summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0;
+  color: var(--accent-2);
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 800;
+  list-style: none;
+}
+
+.detail-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+
+.detail-disclosure summary .icon {
+  transition: transform 160ms ease;
+}
+
+.detail-disclosure[open] summary .icon {
+  transform: rotate(180deg);
+}
+
+.detail-copy {
+  padding: 0 0 0.85rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
 .inline-links a,
 .contact-links a {
   display: inline-flex;
   align-items: center;
+  gap: 0.4rem;
   min-height: 34px;
   padding: 0.35rem 0.6rem;
   border: 1px solid var(--line);
@@ -449,6 +600,16 @@ h4 {
 .compact-card {
   padding: 1.1rem;
   box-shadow: none;
+  overflow: visible;
+}
+
+.compact-card-heading {
+  color: var(--accent-2);
+}
+
+.compact-card-heading .icon {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 .compact-card ul {
@@ -460,6 +621,14 @@ h4 {
   margin-top: 0.45rem;
 }
 
+.activity-list li > div:first-child {
+  color: var(--muted);
+}
+
+.activity-list .detail-disclosure {
+  margin-top: 0.4rem;
+}
+
 .highlight-list {
   display: grid;
   gap: 0.75rem;
@@ -467,11 +636,22 @@ h4 {
 
 .highlight-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(160px, 0.28fr);
+  grid-template-columns: 144px minmax(0, 1fr) minmax(140px, 0.24fr);
   gap: 1.5rem;
   align-items: center;
   padding: 1rem 0;
   border-top: 1px solid var(--line);
+}
+
+.highlight-media {
+  width: 144px;
+  height: 92px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.highlight-media.contain img {
+  padding: 0.8rem;
 }
 
 .highlight-row > a {
@@ -527,7 +707,8 @@ h4 {
   .profile-hero,
   .timeline-layout,
   .impact-layout,
-  .contact-band {
+  .contact-band,
+  .development-grid {
     grid-template-columns: 1fr;
   }
 
@@ -607,6 +788,15 @@ h4 {
   .publication-item,
   .highlight-row {
     grid-template-columns: 1fr;
+  }
+
+  .highlight-media {
+    width: 100%;
+    height: 180px;
+  }
+
+  .highlight-media.contain img {
+    padding: 1.4rem;
   }
 
   .highlight-row > a {

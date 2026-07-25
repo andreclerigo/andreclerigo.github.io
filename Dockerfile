@@ -15,16 +15,17 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install --omit=dev
 
-COPY overleaf ./overleaf
+COPY .cv-source ./cv-source
 COPY scripts ./scripts
 COPY website ./website
 
+ENV CV_SOURCE_DIR=/app/cv-source
 ENV CV_BUILD_TIMESTAMP=$CV_BUILD_TIMESTAMP
 ENV CV_BUILD_COMMIT=$CV_BUILD_COMMIT
 ENV CV_BUILD_SOURCE=$CV_BUILD_SOURCE
 ENV CV_BUILD_URL=$CV_BUILD_URL
 
-RUN npm run build
+RUN npm run build:website
 
 FROM nginx:1.27-alpine
 

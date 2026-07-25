@@ -2,8 +2,11 @@ node_modules/
 npm-debug.log*
 .DS_Store
 *.log
-overleaf/*.pdf
-overleaf/*.bcf
-overleaf/*.run.xml
-website/dist/assets/*.pdf
-assets/*.pdf
+.cv-source/
+/website/dist/
+/assets/
+/index.html
+/styles.css
+/site.js
+/favicon.svg
+/site.webmanifest
