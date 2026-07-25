@@ -289,7 +289,7 @@ function parseRecordContent(source) {
     extractNewCommand(source, "CVAwardData"),
     "CVAwardItem",
     3,
-  ).map(([dates, shortText, longText]) => createActivityItem(dates, shortText, longText));
+  ).map(([dates, shortText]) => createActivityItem(dates, shortText));
   const teaching = parseCommandCalls(
     extractNewCommand(source, "CVTeachingData"),
     "CVTeachingItem",
@@ -761,7 +761,6 @@ function renderPage(data) {
   ]);
   const projectOutputs = evidenceById(data, [
     "6g-path-aveiro-trial",
-    "route25-best-demo-it",
     "portugal-smart-cities-linkedin",
   ]);
   const recognitionHighlights = evidenceById(data, [

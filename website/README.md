@@ -62,7 +62,7 @@ their corresponding public source pages:
 - `power.png` — POWER project page at CISUC
 - `instituto-telecomunicacoes.png` — Instituto de Telecomunicações
 - `cmu-portugal-visiting.png` — CMU Portugal Visiting Students Program
-- `ieee-thesis-award.jpg` and `route25-best-demo.jpg` — IT news coverage
+- `ieee-thesis-award.jpg` — IT news coverage
 - `kit-guest-lecture.jpg` — the public LinkedIn post linked by its evidence item
 
 Do not replace these with unrelated stock imagery. Update the evidence URL,

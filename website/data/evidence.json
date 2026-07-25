@@ -344,27 +344,6 @@
     "verifiedOn": "2026-05-29"
   },
   {
-    "id": "route25-best-demo-it",
-    "kind": "award",
-    "featured": false,
-    "title": "Route25 demo won Best Demo at IEEE VNC 2025",
-    "source": "Instituto de Telecomunicacoes",
-    "url": "https://www.it.pt/News/OtherPost/5113?previous=True",
-    "claim": "IT reports that the Route25 demo 'Integrating V2X Communications and Infrastructure Sensing with Autonomous Mobility' won Best Demo at IEEE VNC 2025.",
-    "summary": "Institutional news source for the VNC 2025 Best Demo result connected to the Route25 ecosystem.",
-    "tags": [
-      "award",
-      "route25",
-      "vnc"
-    ],
-    "visual": {
-      "src": "./assets/media/route25-best-demo.jpg",
-      "alt": "Route25 team receiving the Best Demo Award at IEEE VNC 2025",
-      "fit": "cover"
-    },
-    "verifiedOn": "2026-05-29"
-  },
-  {
     "id": "portugal-smart-cities-linkedin",
     "kind": "dissemination",
     "featured": false,
