@@ -805,13 +805,23 @@ function renderPage(data) {
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header" data-site-header>
     <a class="brand" href="#top">${escapeHtml(data.person.shortName)}</a>
-    <nav aria-label="Main navigation">
+    <button
+      class="nav-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-navigation"
+      data-nav-toggle
+    >
+      <span>Menu</span>
+      <span class="nav-toggle-mark" aria-hidden="true"></span>
+    </button>
+    <nav id="site-navigation" class="site-nav" aria-label="Main navigation" data-site-nav>
       <a href="#projects">Projects</a>
       <a href="#demos">Demos</a>
-      <a href="#timeline">Timeline</a>
+      <a href="#timeline">Experience</a>
       <a href="#development">Skills</a>
       <a href="#publications">Publications</a>
-      <a href="#recognition">Recognition</a>
+      <a href="#recognition">Service</a>
       <a href="#contact">Contact</a>
     </nav>
   </header>

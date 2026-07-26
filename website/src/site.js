@@ -1,4 +1,25 @@
+document.documentElement.classList.add("js");
+
 const header = document.querySelector("[data-site-header]");
+const navToggle = document.querySelector("[data-nav-toggle]");
+const siteNav = document.querySelector("[data-site-nav]");
+
+function setNavigationOpen(open) {
+  header?.classList.toggle("nav-open", open);
+  navToggle?.setAttribute("aria-expanded", String(open));
+}
+
+navToggle?.addEventListener("click", () => {
+  setNavigationOpen(navToggle.getAttribute("aria-expanded") !== "true");
+});
+
+siteNav?.addEventListener("click", (event) => {
+  if (event.target?.closest?.("a")) setNavigationOpen(false);
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") setNavigationOpen(false);
+});
 
 function updateHeader() {
   header?.classList.toggle("is-scrolled", window.scrollY > 12);
