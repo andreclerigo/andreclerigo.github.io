@@ -316,6 +316,13 @@ function parseRecordContent(source) {
       2,
     ),
   ].map(([dates, venue]) => createActivityItem(dates, `\\emph{${venue}}.`));
+  const collaborationSource = extractOptionalNewCommand(source, "CVCollaborationData");
+  const collaborations = collaborationSource
+    ? parseCommandCalls(collaborationSource, "CVCollaborationItem", 3).map(
+        ([organization, country, detail]) =>
+          createActivityItem(country, `\\emph{${organization}}.`, detail),
+      )
+    : [];
   const talks = parseCommandCalls(
     extractNewCommand(source, "CVTalkData"),
     "CVTalkItem",
@@ -352,6 +359,9 @@ function parseRecordContent(source) {
       createActivityEntry("Teaching", teaching),
       createActivityEntry("Leadership", leadership),
       createActivityEntry("Reviewing", reviewing),
+      ...(collaborationSource
+        ? [createActivityEntry("Collaborations", collaborations)]
+        : []),
       createActivityEntry("Activities", [...talks, ...demonstrations]),
     ],
   };
@@ -515,7 +525,7 @@ function parsePublications(block) {
 }
 
 function publicationFromLatex(item) {
-  const title = decodeLatex((item.match(/``([\s\S]*?)''/) || [])[1] || "");
+  const title = latexToText((item.match(/``([\s\S]*?)''/) || [])[1] || "");
   const venue = extractFirstMacroText(item, "emph");
   const doi = extractLinks(item).find((link) => link.url.includes("doi.org"));
   const year = (latexToText(item).match(/\b(20\d{2})\b/) || [])[1] || "";
@@ -782,6 +792,7 @@ function renderPage(data) {
   const teachingActivity = activityByLabel(data, "Teaching");
   const leadershipActivity = activityByLabel(data, "Leadership");
   const reviewingActivity = activityByLabel(data, "Reviewing");
+  const collaborationActivity = activityByLabel(data, "Collaborations");
   const activitiesActivity = activityByLabel(data, "Activities");
   const footer = renderFooter(data.build);
 
@@ -938,6 +949,7 @@ function renderPage(data) {
           ${renderActivity("Teaching", teachingActivity)}
           ${renderActivity("Leadership", leadershipActivity)}
           ${renderActivity("Reviewing", reviewingActivity)}
+          ${renderActivity("Collaborations", collaborationActivity)}
         </div>
       </div>
       <div class="subsection-heading">
@@ -1207,6 +1219,7 @@ function renderIcon(kind) {
     teaching: '<path d="M3 7l9-4 9 4-9 4z"/><path d="M7 9.5V15c3 2 7 2 10 0V9.5"/>',
     leadership: '<circle cx="12" cy="7" r="3"/><circle cx="5" cy="11" r="2"/><circle cx="19" cy="11" r="2"/><path d="M7 20a5 5 0 0 1 10 0M2 19a3 3 0 0 1 4-2.8M22 19a3 3 0 0 0-4-2.8"/>',
     reviewing: '<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+    collaborations: '<path d="M8.5 12.5 11 15a2 2 0 0 0 3 0l5-5"/><path d="m5 8 3-3 4 2 4-2 3 3"/><path d="m3 10 4 4M21 10l-4 4M8 16l2 2M16 16l-2 2"/>',
     activities: '<path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8"/>',
     chevron: '<path d="m8 10 4 4 4-4"/>',
   };
@@ -1315,7 +1328,11 @@ function validateCv(data) {
   if (untitledPublications.length) {
     errors.push(`${untitledPublications.length} publication(s) have no parsed title`);
   }
-  for (const label of ["Awards", "Teaching", "Leadership", "Reviewing", "Activities"]) {
+  const requiredActivityLabels = ["Awards", "Teaching", "Leadership", "Reviewing", "Activities"];
+  if (data.activities.some((activity) => activity.date === "Collaborations")) {
+    requiredActivityLabels.push("Collaborations");
+  }
+  for (const label of requiredActivityLabels) {
     const entry = data.activities.find((activity) => activity.date === label);
     if (!entry || entry.bullets.length === 0) errors.push(`CV activity is empty: ${label}`);
   }

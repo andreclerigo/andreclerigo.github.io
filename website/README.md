@@ -17,8 +17,9 @@ Optional PDFs are copied from `CV_SOURCE_DIR` only when `cv-short.pdf` and
 `cv-long.pdf` exist. They are not compiled by the website build.
 
 The record-based parser presents compact CV text by default and preserves the
-longer project, award, talk, and demonstration fields in native expandable
-disclosures. Training and skills are also rendered directly on the page.
+longer project, collaboration, talk, and demonstration fields in native
+expandable disclosures. Training and skills are also rendered directly on the
+page.
 
 ## Footer metadata
 
