@@ -942,7 +942,7 @@ function renderPage(data) {
       </div>
       <div class="activity-layout">
         <div class="activity-primary">
-          ${renderActivity("Activities", activitiesActivity)}
+          ${renderActivity("Activities", activitiesActivity, { showDetails: false })}
         </div>
         <div class="activity-secondary">
           ${renderActivity("Awards", awardActivity)}
@@ -1117,14 +1117,14 @@ function renderPublication(publication) {
   </article>`;
 }
 
-function renderActivity(label, entry) {
+function renderActivity(label, entry, { showDetails = true } = {}) {
   if (!entry) return "";
   const items = Array.isArray(entry.items) && entry.items.length
     ? entry.items
         .map(
           (item) => `<li>
             <div>${item.html}</div>
-            ${renderDetailDisclosure(item.detail)}
+            ${showDetails ? renderDetailDisclosure(item.detail) : ""}
           </li>`,
         )
         .join("")
