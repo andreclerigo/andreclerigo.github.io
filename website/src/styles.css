@@ -663,7 +663,7 @@ h4 {
 }
 
 .timeline-entry > div,
-.publication-item > div,
+.publication-group > div,
 .highlight-row > div,
 .contact-band > div {
   min-width: 0;
@@ -764,17 +764,31 @@ h4 {
   border-top: 1px solid var(--line);
 }
 
-.publication-item {
+.publication-group {
   display: grid;
   grid-template-columns: 110px minmax(0, 1fr);
   gap: 1.5rem;
-  padding: 1.35rem 0;
   border-bottom: 1px solid var(--line);
 }
 
+.publication-item {
+  padding: 1.35rem 0;
+}
+
+.publication-item + .publication-item {
+  border-top: 1px solid var(--line);
+}
+
 .publication-year {
+  margin: 0;
+  padding-top: 1.35rem;
+  font-size: inherit;
   color: var(--accent-3);
   font-weight: 900;
+}
+
+.publication-item h4 {
+  font-size: 1rem;
 }
 
 .publication-item p {
@@ -1089,9 +1103,17 @@ h4 {
   }
 
   .timeline-entry,
-  .publication-item,
+  .publication-group,
   .highlight-row {
     grid-template-columns: 1fr;
+  }
+
+  .publication-group {
+    gap: 0;
+  }
+
+  .publication-item:first-child {
+    padding-top: 0.65rem;
   }
 
   .highlight-media {

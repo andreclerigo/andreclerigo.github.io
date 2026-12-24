@@ -940,7 +940,7 @@ function renderPage(data) {
         <h2>Publications</h2>
       </div>
       <div class="publication-list">
-        ${data.publications.map(renderPublication).join("")}
+        ${renderPublicationGroups(data.publications)}
       </div>
     </section>
 
@@ -1116,13 +1116,26 @@ function renderSkillCard(entry) {
   </article>`;
 }
 
+function renderPublicationGroups(publications) {
+  const groups = new Map();
+  for (const publication of publications) {
+    const label = publication.year || publication.status;
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push(publication);
+  }
+
+  return Array.from(groups, ([label, entries]) => `<section class="publication-group">
+    <h3 class="publication-year">${escapeHtml(label)}</h3>
+    <div>
+      ${entries.map(renderPublication).join("")}
+    </div>
+  </section>`).join("");
+}
+
 function renderPublication(publication) {
   return `<article class="publication-item">
-    <div class="publication-year">${escapeHtml(publication.year || publication.status)}</div>
-    <div>
-      <h3>${escapeHtml(publication.title || "Untitled publication")}</h3>
-      <p>${publication.html}</p>
-    </div>
+    <h4>${escapeHtml(publication.title || "Untitled publication")}</h4>
+    <p>${publication.html}</p>
   </article>`;
 }
 
