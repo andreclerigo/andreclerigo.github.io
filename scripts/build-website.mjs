@@ -222,12 +222,20 @@ function parseRecordContent(source) {
     extractNewCommand(source, "CVOngoingProjectData"),
     extractNewCommand(source, "CVCompletedProjectData"),
   ].join("\n");
-  const publicationSource = [
-    extractNewCommand(source, "CVJournalPublicationData"),
-    extractNewCommand(source, "CVConferencePublicationData"),
-    extractNewCommand(source, "CVPreprintPublicationData"),
-    extractNewCommand(source, "CVOutreachPublicationData"),
-  ].join("\n");
+  const orderedPublications = extractOptionalNewCommand(source, "CVAllPublicationData");
+  const categorizedPublications = parseCommandCalls(orderedPublications, "CVCategorizedPublication", 2);
+  const publicationItems = categorizedPublications.length
+    ? categorizedPublications.map(([, item]) => item)
+    : parseCommandCalls(
+        [
+          extractOptionalNewCommand(source, "CVJournalPublicationData"),
+          extractOptionalNewCommand(source, "CVConferencePublicationData"),
+          extractOptionalNewCommand(source, "CVPreprintPublicationData"),
+          extractOptionalNewCommand(source, "CVOutreachPublicationData"),
+        ].join("\n"),
+        "CVPublicationItem",
+        1,
+      ).map(([item]) => item);
 
   const research = parseCommandCalls(projectSource, "CVProjectItem", 8).map((args) => {
     const [
@@ -277,9 +285,7 @@ function parseRecordContent(source) {
     return createTimelineEntry(dates, title, details);
   });
 
-  const publications = parseCommandCalls(publicationSource, "CVPublicationItem", 1).map(
-    ([item]) => publicationFromLatex(item),
-  );
+  const publications = publicationItems.map(publicationFromLatex);
 
   const skills = [
     createCategoryEntry("Research", extractNewCommand(source, "CVResearchSkills")),
