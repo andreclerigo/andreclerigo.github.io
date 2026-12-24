@@ -225,6 +225,7 @@ function parseRecordContent(source) {
   const publicationSource = [
     extractNewCommand(source, "CVJournalPublicationData"),
     extractNewCommand(source, "CVConferencePublicationData"),
+    extractNewCommand(source, "CVPreprintPublicationData"),
     extractNewCommand(source, "CVOutreachPublicationData"),
   ].join("\n");
 
@@ -533,7 +534,9 @@ function publicationFromLatex(item) {
     ? "Submitted"
     : /forthcoming/i.test(item)
       ? "Forthcoming"
-      : "Published";
+      : venue === "arXiv"
+        ? "Preprint"
+        : "Published";
   return {
     title,
     venue,
