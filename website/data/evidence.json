@@ -16,6 +16,26 @@
     "verifiedOn": "2026-05-29"
   },
   {
+    "id": "wicon-2026-award",
+    "kind": "news",
+    "featured": true,
+    "title": "Best Paper Award at EAI WiCON 2026",
+    "source": "University of Aveiro",
+    "url": "https://www.ua.pt/pt/noticias/16/100867",
+    "claim": "The University of Aveiro reports that André Clérigo and his co-authors received the Best Paper Award for SafeXCity in Bratislava on 3 December 2026.",
+    "summary": "The award recognised SafeXCity, a system that lets pedestrians use voice commands to ask an autonomous vehicle to stop and see its response through augmented reality glasses.",
+    "tags": [
+      "award",
+      "SafeXCity",
+      "5G"
+    ],
+    "visual": {
+      "src": "./assets/media/wicon-2026-award.jpg",
+      "alt": "André Clérigo holding the Best Paper Award certificate at EAI WiCON 2026"
+    },
+    "verifiedOn": "2026-12-27"
+  },
+  {
     "id": "ieee-thesis-award",
     "kind": "news",
     "featured": true,

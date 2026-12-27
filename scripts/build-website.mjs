@@ -784,6 +784,7 @@ function renderPage(data) {
   ]);
   const demoPlaylist = data.evidence.find((item) => item.id === "youtube-demo-playlist");
   const recognitionHighlights = evidenceById(data, [
+    "wicon-2026-award",
     "ieee-thesis-award",
     "ieee-portugal-awards-2024",
     "it-awards-group",
@@ -798,6 +799,11 @@ function renderPage(data) {
     "movatv",
   ]);
   const awardActivity = activityByLabel(data, "Awards");
+  const wiconNews = recognitionHighlights.find((item) => item.id === "wicon-2026-award");
+  const wiconAward = awardActivity?.items?.find((item) => item.text.includes("EAI WiCON"));
+  if (wiconNews && wiconAward && !wiconAward.html.includes("<a ")) {
+    wiconAward.html = `<a href="${escapeAttribute(wiconNews.url)}" target="_blank" rel="noopener">${wiconAward.html}</a>`;
+  }
   const teachingActivity = activityByLabel(data, "Teaching");
   const leadershipActivity = activityByLabel(data, "Leadership");
   const reviewingActivity = activityByLabel(data, "Reviewing");
